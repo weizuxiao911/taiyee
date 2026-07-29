@@ -62,7 +62,7 @@ Phase 3  设计产物 ── 一页骨架（名称、形态、触发、输入、
    ↓
 Phase 4  编写产物 ── 按 templates/<形态>/ 模板填内容，用户审阅确认
    ↓
-Phase 5  产出产物 ── 调用 src/tools/scaffold-artifact.js + 产物校验 + 给出安装命令
+Phase 5  产出产物 ── 调用 scripts/scaffold-artifact.js + 产物校验 + 给出安装命令
 ```
 
 详细方法论见 [methodology/](./methodology/)。
@@ -133,14 +133,18 @@ Phase 5  产出产物 ── 调用 src/tools/scaffold-artifact.js + 产物校�
 
 **步骤**：
 
-1. 调用 `node src/tools/scaffold-artifact.js <name> --type <形态> --path <target-dir>` 生成最终目录
-2. 调用 `node src/tools/validate-frontmatter.js <产物目录>` 跑校验
+1. 调用 `node scripts/scaffold-artifact.js <name> --type <形态> --path <target-dir>` 生成最终目录
+2. 调用 `node scripts/validate-frontmatter.js <产物目录>` 跑校验
 3. 给出安装命令：
    - Skill / OpenCode plugin：`npx skills add <owner>/<产物仓库>`（如已推到 GitHub）
    - OpenCode plugin：在调用方 `.opencode/opencode.json` 的 `plugin` 字段加本地路径
 4. 提示用户试运行 + 调优
 
 详细方法论：[methodology/05-producing-skill.md](./methodology/05-producing-skill.md)
+
+## 主 agent
+
+通过 `agents/taiyee.md` 注册为 primary agent，作为太一造物器的统一入口。
 
 ## 安装
 
@@ -162,7 +166,7 @@ npx skills add weizuxiao911/taiyee
 }
 ```
 
-> 太一的 `SKILL.md` 同时存在于项目根与 `src/skills/taiyee/SKILL.md`。前者是 Agent Skills 协议入口，后者是 OpenCode plugin 动态扫描入口；两份内容必须一致（修改时同步）。
+> 太一的 `SKILL.md` 同时存在于项目根与 `skills/taiyee/SKILL.md`。前者是 Agent Skills 协议入口，后者是 OpenCode plugin 动态扫描入口；两份内容必须一致（修改时同步）。
 
 ## 使用
 
@@ -227,7 +231,7 @@ taiyee/
 ## 验证太一本身
 
 ```bash
-npm run validate                # 校验 examples/ + src/skills/ 下所有 SKILL.md frontmatter
+npm run validate                # 校验 examples/ + skills/ 下所有 SKILL.md frontmatter
 npm run inspect                 # 列出 examples/ 下所有 skill 结构
 npm run scaffold -- --type opencode-plugin demo-name --path /tmp  # 试生成完整 plugin 骨架
 ```

@@ -7,6 +7,6 @@ license: MIT
 
 # Sample Opencode Plugin (OpenCode Plugin Entry)
 
-> This SKILL.md is the mirror copy under src/skills/<name>/, used by OpenCode plugin loader. Keep in sync with the root SKILL.md.
+> This SKILL.md is the mirror copy under skills/<name>/, used by OpenCode plugin loader. Keep in sync with the root SKILL.md.
 
 See `../../SKILL.md` for the canonical entry.

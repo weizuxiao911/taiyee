@@ -19,15 +19,15 @@ All notable changes to 太一 (Taiyee) will be documented in this file.
   - `templates/skill/` — 纯 Skill 产物
   - `templates/mcp-server/` — MCP server (stdio transport)
   - `templates/cli-tool/` — CLI tool（带 bin 入口）
-- 新增工具 `src/tools/scaffold-artifact.js`：按 `--type` 选产物形态 + 渲染模板变量
+- 新增工具 `scripts/scaffold-artifact.js`：按 `--type` 选产物形态 + 渲染模板变量
 - Phase 1 增加必填"产物形态"判定问题
 - 真实产物样例：`examples/sample-opencode-plugin/`（默认 opencode-plugin 形态样本）
-- SKILL.md 双份同步：项目根 + `src/skills/taiyee/SKILL.md`（OpenCode plugin 动态扫描入口）
+- SKILL.md 双份同步：项目根 + `skills/taiyee/SKILL.md`（OpenCode plugin 动态扫描入口）
 
 ### Changed
 
-- `src/tools/scaffold-skill.js` → `scaffold-artifact.js`（按 --type 生成）
-- `src/tools/validate-frontmatter.js` 的描述过长警告 bug 修复
+- `scripts/scaffold-skill.js` → `scaffold-artifact.js`（按 --type 生成）
+- `scripts/validate-frontmatter.js` 的描述过长警告 bug 修复
 - `package.json.scripts` 重写：`validate` / `inspect` / `scaffold` / `test`
 - README.md 重写：突出"造物器"定位 + 多种安装方式 + 多种产物形态
 - AGENTS.md 重写：增加 SKILL.md 双份同步规则、产物形态选型

@@ -6,8 +6,8 @@
   "type": "module",
   "main": ".opencode/plugins/extension.js",
   "scripts": {
-    "validate": "node src/tools/validate-frontmatter.js",
-    "inspect": "node src/tools/inspect-skill.js"
+    "validate": "node scripts/validate-frontmatter.js",
+    "inspect": "node scripts/inspect-skill.js"
   },
   "keywords": [
     "opencode-plugin",

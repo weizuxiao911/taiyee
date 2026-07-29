@@ -42,7 +42,7 @@ sample-opencode-plugin/
 │   └── tools/
 │       ├── example-tool.js                  # 示范 Tool（字符串反转）
 │       └── validate-frontmatter.js
-└── src/agents/.gitkeep
+└── agents/.gitkeep
 ```
 
 ## License

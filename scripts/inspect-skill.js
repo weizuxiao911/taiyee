@@ -104,7 +104,7 @@ export const inspectSkillTool = tool({
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const target = process.argv[2]
   if (!target) {
-    console.error("用法: node src/tools/inspect-skill.js <path>")
+    console.error("用法: node scripts/inspect-skill.js <path>")
     process.exit(1)
   }
   let skills

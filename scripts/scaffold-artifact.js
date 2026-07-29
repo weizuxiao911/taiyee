@@ -6,8 +6,7 @@ import process from "node:process"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const TAIYEE_ROOT = path.resolve(__dirname, "../..")
-const PLUGIN_ROOT = path.resolve(__dirname, "../../..")
+const TAIYEE_ROOT = path.resolve(__dirname, "..")
 const TEMPLATES_DIR = path.join(TAIYEE_ROOT, "templates")
 
 const SUPPORTED_TYPES = ["opencode-plugin", "skill", "mcp-server", "cli-tool"]
@@ -127,7 +126,7 @@ export const scaffoldArtifactTool = tool({
     const result = runScaffold({ name: args.name, type, targetPath: args.targetPath })
     return {
       title: `Artifact scaffolded: ${args.name} (${type})`,
-      output: `✓ 已创建 ${result.dest}\n  共 ${result.files} 个文件\n\n下一步：\n  1. 编辑 SKILL.md 填各章节\n  2. 按形态补具体实现\n  3. 跑 node src/tools/validate-frontmatter.js ${result.dest} 校验`,
+      output: `✓ 已创建 ${result.dest}\n  共 ${result.files} 个文件\n\n下一步：\n  1. 编辑 SKILL.md 填各章节\n  2. 按形态补具体实现\n  3. 跑 node scripts/validate-frontmatter.js ${result.dest} 校验`,
       metadata: result,
     }
   },
@@ -149,5 +148,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`下一步:`)
   console.log(`  1. 编辑 SKILL.md，按模板填各章节`)
   console.log(`  2. 按形态补具体实现（agents/skills/tools）`)
-  console.log(`  3. 跑 node src/tools/validate-frontmatter.js ${result.dest} 校验`)
+  console.log(`  3. 跑 node scripts/validate-frontmatter.js ${result.dest} 校验`)
 }

@@ -1,6 +1,6 @@
 // sample-opencode-plugin OpenCode plugin entry.
 //
-// Dynamically scans src/agents, src/skills, src/tools and registers
+// Dynamically scans agents, skills, scripts and registers
 // Agents, Skills, and Tools in the OpenCode runtime.
 
 import fs from "node:fs"

@@ -1,22 +1,18 @@
 // taiyee OpenCode plugin entry.
 //
 // Per the opencode-plugin-template convention, this file is the
-// package.json.main entry. It dynamically scans the OpenCode
-// plugin scope under src/ and registers any Agents, Skills and
-// Tools it finds.
+// package.json.main entry. It dynamically scans the plugin root and
+// registers any Agents, Skills and Tools it finds.
 //
 // Layout:
 //
-//   src/
-//   ├── agents/    # optional — Agent definitions (*.md)
-//   ├── skills/    # optional — Skill collections (<skill-name>/SKILL.md)
-//   └── tools/     # optional — OpenCode custom tools (*.js, exports *Tool)
+//   agents/    # optional — Agent definitions (*.md)
+//   skills/    # optional — Skill collections (<skill-name>/SKILL.md)
+//   scripts/   # optional — OpenCode custom tools (*.js, exports *Tool)
 //
-// taiyee itself is not an Agent and registers no Tool here by
-// default. SKILL.md is the runtime capability entry: when present
-// under src/skills/<name>/, it is registered as a Skill via
-// config.skills.paths so that Agent runtimes loading the plugin
-// also discover the SKILL.md collections.
+// taiyee itself is not an Agent; the SKILL.md is exposed both at the
+// project root (for Agent Skills protocol) and at skills/taiyee/SKILL.md
+// (for OpenCode plugin dynamic scan). Both files must be kept in sync.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -25,10 +21,9 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pluginRoot = path.resolve(__dirname, "../..")
-const srcDir = path.join(pluginRoot, "src")
-const agentsDir = path.join(srcDir, "agents")
-const skillsDir = path.join(srcDir, "skills")
-const toolsDir = path.join(srcDir, "tools")
+const agentsDir = path.join(pluginRoot, "agents")
+const skillsDir = path.join(pluginRoot, "skills")
+const toolsDir = path.join(pluginRoot, "scripts")
 
 function parseFrontmatter(markdown) {
   const match = markdown.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)

@@ -6,19 +6,19 @@
   "type": "module",
   "main": ".opencode/plugins/extension.js",
   "bin": {
-    "taiyee-validate": "src/tools/validate-frontmatter.js",
-    "taiyee-inspect": "src/tools/inspect-skill.js",
-    "taiyee-scaffold": "src/tools/scaffold-skill.js"
+    "taiyee-validate": "scripts/validate-frontmatter.js",
+    "taiyee-inspect": "scripts/inspect-skill.js",
+    "taiyee-scaffold": "scripts/scaffold-artifact.js"
   },
   "scripts": {
-    "validate": "node src/tools/validate-frontmatter.js examples/ src/skills/taiyee/",
-    "validate:src-skill": "node src/tools/validate-frontmatter.js src/skills/taiyee/SKILL.md",
-    "validate:examples": "node src/tools/validate-frontmatter.js examples/",
-    "inspect": "node src/tools/inspect-skill.js examples/",
+    "validate": "node scripts/validate-frontmatter.js examples/ skills/taiyee/",
+    "validate:src-skill": "node scripts/validate-frontmatter.js skills/taiyee/SKILL.md",
+    "validate:examples": "node scripts/validate-frontmatter.js examples/",
+    "inspect": "node scripts/inspect-skill.js examples/",
     "test": "node tests/run-frontmatter-tests.js",
     "test:frontmatter": "node tests/run-frontmatter-tests.js",
-    "scaffold": "node src/tools/scaffold-artifact.js",
-    "test:examples": "node src/tools/validate-frontmatter.js examples/"
+    "scaffold": "node scripts/scaffold-artifact.js",
+    "test:examples": "node scripts/validate-frontmatter.js examples/"
   },
   "keywords": [
     "skill",

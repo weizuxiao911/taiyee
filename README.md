@@ -23,6 +23,10 @@
 
 **默认产物形态**：OpenCode plugin（满足双安装入口：OpenCode 开箱即用 + `npx skills add` 跨 agent 安装）。
 
+## 主 agent
+
+通过 `agents/taiyee.md` 注册为 primary agent，作为太一造物器的统一入口。
+
 ## 安装
 
 太一本体的产物形态 = OpenCode plugin，支持两种入口：
@@ -43,7 +47,7 @@ npx skills add weizuxiao911/taiyee
 }
 ```
 
-> 太一的 `SKILL.md` 同时存在于项目根与 `src/skills/taiyee/SKILL.md`。前者是 Agent Skills 协议入口，后者是 OpenCode plugin 动态扫描入口；两份内容必须手动保持一致（修改后同步复制）。
+> 太一的 `SKILL.md` 同时存在于项目根与 `skills/taiyee/SKILL.md`。前者是 Agent Skills 协议入口，后者是 OpenCode plugin 动态扫描入口；两份内容必须手动保持一致（修改后同步复制）。
 
 ## 使用
 
@@ -75,7 +79,7 @@ taiyee/
 ├── README.md                            # 本文件（人类文档）
 ├── LICENSE                              # MIT
 ├── SKILL.md                             # 太一本体（Agent Skills 入口）
-├── src/skills/taiyee/SKILL.md          # SKILL.md 镜像（OpenCode plugin 扫描入口）
+├── skills/taiyee/SKILL.md          # SKILL.md 镜像（OpenCode plugin 扫描入口）
 ├── AGENTS.md                            # AI 维护规范
 ├── CHANGELOG.md                         # 变更记录
 ├── package.json
@@ -111,7 +115,7 @@ taiyee/
 ## 验证太一本身
 
 ```bash
-npm run validate              # 校验 examples/ + src/skills/ 下所有 SKILL.md frontmatter
+npm run validate              # 校验 examples/ + skills/ 下所有 SKILL.md frontmatter
 npm run inspect               # 列出 examples/ 下所有 skill 结构
 npm run scaffold -- --type opencode-plugin demo-name --path /tmp   # 试生成完整 plugin 骨架
 npm run scaffold -- --type skill demo-name --path /tmp             # 试生成纯 skill 骨架
@@ -123,7 +127,7 @@ npm test                      # 跑单元测试
 ```bash
 # Phase 1-4：用 question 工具对话 / 直接看 templates/<形态>/
 # Phase 5：在新产物目录跑：
-npx src/tools/scaffold-artifact.js <verb-target> --type <opencode-plugin|skill|mcp-server|cli-tool> --path <target-dir>
+npx scripts/scaffold-artifact.js <verb-target> --type <opencode-plugin|skill|mcp-server|cli-tool> --path <target-dir>
 ```
 
 模板覆盖：
