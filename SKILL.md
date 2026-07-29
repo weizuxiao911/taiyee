@@ -1,7 +1,7 @@
 ---
 name: taiyee
 version: 0.1.0
-description: Use when the user wants to create an Agent capability from a requirement — Skill, OpenCode plugin, MCP server, CLI tool, or other artifact. Given a problem or need, design and produce an installable, well-structured, packaged output (default: OpenCode plugin per opencode-plugin-template). Triggers on "用太一造...", "造一个 XXX 的 skill/plugin/mcp/cli", "taiyee", "用太一".
+description: Use when the user wants to create an Agent capability from a requirement — Skill, OpenCode plugin, MCP server, CLI tool, or other artifact. Given a problem or need, design and produce an installable, well-structured, packaged output (default: OpenCode plugin). Triggers on "用太一造...", "造一个 XXX 的 skill/plugin/mcp/cli", "taiyee", "用太一".
 ---
 
 # 太一 / Taiyee — 太一造物器
@@ -18,7 +18,7 @@ description: Use when the user wants to create an Agent capability from a requir
 太一什么都能造——只要你给出需求，太一按方法论产出对应的可安装产物：
 
 - **Skill** —— `SKILL.md` 形式，遵循 Agent Skills 协议，跨 50+ runtime
-- **OpenCode plugin** —— 按 `opencode-plugin-template` 格式封装，含 `package.json`、`.opencode/plugins/extension.js`、`agents/skills/tools`、文档与测试
+- **OpenCode plugin** —— 按 OpenCode 插件规范封装，含 `package.json`、`.opencode/plugins/extension.js`、`agents/skills/tools`、文档与测试
 - **MCP server** —— Model Context Protocol 服务，提供外部能力
 - **CLI tool** —— 命令行工具，独立的 bin 入口
 - **其他可结构化的产物** —— 所有有方法论可循的工件都适用
@@ -204,7 +204,7 @@ taiyee/
 │   └── constraint-checklist.md
 │
 ├── templates/                        # 产物模板（按形态分类）
-│   ├── opencode-plugin/             # 默认产物模板（按 opencode-plugin-template）
+│   ├── opencode-plugin/             # 默认产物模板（OpenCode 插件封装格式）
 │   ├── skill/                       # 纯 Skill 产物模板
 │   ├── mcp-server/                  # MCP server 模板
 │   ├── cli-tool/                    # CLI tool 模板
@@ -239,7 +239,7 @@ npm run scaffold -- --type opencode-plugin demo-name --path /tmp  # 试生成完
 - [女娲.skill](https://github.com/alchaincyf/nuwa-skill) — 元-skill 范式与 frontmatter 规范
 - [仓颉.skill](https://github.com/kangarooking/cangjie-skill) — 五阶段流水线 + extractors + methodology 结构
 - [Agent Skills 协议](https://agentskills.io) — 跨 runtime 互操作标准
-- [opencode-plugin-template](https://github.com/weizuxiao911/opencode-plugin-template) — 产物默认封装格式
+- [OpenCode 插件规范](https://opencode.ai/docs) — 产物默认封装格式
 
 ---
 

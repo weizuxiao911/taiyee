@@ -112,7 +112,7 @@ function listFiles(dir, prefix = "") {
 }
 
 export const scaffoldArtifactTool = tool({
-  description: "按产物形态（opencode-plugin | skill | mcp-server | cli-tool）从 templates/ 生成产物骨架。生成结果遵循 opencode-plugin-template 封装格式。",
+  description: "按产物形态（opencode-plugin | skill | mcp-server | cli-tool）从 templates/ 生成产物骨架。生成结果遵循 OpenCode 插件封装格式。",
   args: {
     name: tool.schema.string().describe("产物名，kebab-case 的 <verb-target> 风格，如 writing-weekly-report"),
     type: tool.schema

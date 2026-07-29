@@ -9,14 +9,14 @@
 
 女娲造人，仓颉造字，**太一造物**。
 
-太一是一个造物器：当你给出需求，太一执行**澄清 → 调查 → 设计 → 编写 → 产出**五个阶段，把它铸造成一个**完整可安装、可跨 agent 运行**的产物。产物形态由需求决定——Skill、OpenCode plugin、MCP server、CLI 工具或任何有方法论可循的工件。默认产物按 [opencode-plugin-template](https://github.com/weizuxiao911/opencode-plugin-template) 封装。
+太一是一个造物器：当你给出需求，太一执行**澄清 → 调查 → 设计 → 编写 → 产出**五个阶段，把它铸造成一个**完整可安装、可跨 agent 运行**的产物。产物形态由需求决定——Skill、OpenCode plugin、MCP server、CLI 工具或任何有方法论可循的工件。默认产物形态 = OpenCode plugin，符合 [OpenCode 插件规范](https://opencode.ai/docs)。
 
 ## 它能造什么
 
 太一什么都能造——只要你给出需求，太一按方法论产出对应的可安装产物：
 
 - **Skill** —— `SKILL.md` 形式，遵循 [Agent Skills](https://agentskills.io) 协议，跨 50+ runtime
-- **OpenCode plugin** —— 按 `opencode-plugin-template` 完整封装，含 `package.json`、`.opencode/plugins/extension.js`、`scripts/` 工具实现、文档与测试
+- **OpenCode plugin** —— 按 OpenCode 插件规范封装，含 `package.json`、`.opencode/plugins/extension.js`、`scripts/` 工具实现、文档与测试
 - **MCP server** —— Model Context Protocol 服务，提供外部能力
 - **CLI tool** —— 命令行工具，独立的 `bin` 入口
 - **其他可结构化的产物** —— 所有有方法论可循的工件都适用
@@ -87,7 +87,7 @@ taiyee/
 ├── extractors/                          # Phase 2 调查子流程
 │
 ├── templates/                           # 产物模板（按形态分类）
-│   ├── opencode-plugin/                # 默认产物模板（按 opencode-plugin-template）
+│   ├── opencode-plugin/                # 默认产物模板（OpenCode 插件封装格式）
 │   ├── skill/                          # 纯 Skill 产物模板
 │   ├── mcp-server/                     # MCP server 模板
 │   ├── cli-tool/                       # CLI tool 模板
@@ -138,7 +138,7 @@ npx scripts/scaffold-artifact.js <verb-target> --type <opencode-plugin|skill|mcp
 - [女娲.skill](https://github.com/alchaincyf/nuwa-skill) — 元-skill 范式与 frontmatter 规范
 - [仓颉.skill](https://github.com/kangarooking/cangjie-skill) — 五阶段流水线 + extractors + methodology 结构
 - [Agent Skills 协议](https://agentskills.io) — 跨 runtime 互操作标准
-- [opencode-plugin-template](https://github.com/weizuxiao911/opencode-plugin-template) — 产物默认封装格式
+- [OpenCode 插件规范](https://opencode.ai/docs) — 产物默认封装格式
 
 ## License
 

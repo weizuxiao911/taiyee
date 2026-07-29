@@ -18,7 +18,7 @@ name: taiyee
 产物形态由需求决定——可以是以下任一形态，也可以是任何有方法论可循的工件：
 
 - **Skill** —— `SKILL.md` 形式，遵循 [Agent Skills](https://agentskills.io) 协议，跨 50+ runtime
-- **OpenCode plugin** —— 按 `opencode-plugin-template` 完整封装，含 `package.json`、`.opencode/plugins/extension.js`、`scripts/` 工具实现、文档与测试
+- **OpenCode plugin** —— 按 OpenCode 插件规范封装，含 `package.json`、`.opencode/plugins/extension.js`、`scripts/` 工具实现、文档与测试
 - **MCP server** —— Model Context Protocol 服务，提供外部能力
 - **CLI tool** —— 命令行工具，独立的 `bin` 入口
 - **其他可结构化的产物** —— 所有有方法论可循的工件都适用
