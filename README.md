@@ -16,7 +16,7 @@
 太一什么都能造——只要你给出需求，太一按方法论产出对应的可安装产物：
 
 - **Skill** —— `SKILL.md` 形式，遵循 [Agent Skills](https://agentskills.io) 协议，跨 50+ runtime
-- **OpenCode plugin** —— 按 `opencode-plugin-template` 完整封装，含 `package.json`、`.opencode/plugins/extension.js`、`agents/skills/tools`、文档与测试
+- **OpenCode plugin** —— 按 `opencode-plugin-template` 完整封装，含 `package.json`、`.opencode/plugins/extension.js`、`scripts/` 工具实现、文档与测试
 - **MCP server** —— Model Context Protocol 服务，提供外部能力
 - **CLI tool** —— 命令行工具，独立的 `bin` 入口
 - **其他可结构化的产物** —— 所有有方法论可循的工件都适用
@@ -25,7 +25,7 @@
 
 ## 主 agent
 
-通过 `agents/taiyee.md` 注册为 primary agent，作为太一造物器的统一入口。
+通过根 `AGENTS.md` 注册为 primary agent，作为太一造物器的统一入口。
 
 ## 安装
 
@@ -78,7 +78,7 @@ taiyee/
 ├── README.md                            # 本文件（人类文档）
 ├── LICENSE                              # MIT
 ├── SKILL.md                             # 太一本体（Agent Skills 入口）
-├── AGENTS.md                            # AI 维护规范
+├── AGENTS.md                            # OpenCode runtime primary agent 定义
 ├── CHANGELOG.md                         # 变更记录
 ├── package.json
 │
@@ -94,7 +94,6 @@ taiyee/
 │   ├── skill-template.md               # Skill 章节模板
 │   └── frontmatter-template.md        # frontmatter 字段说明
 │
-├── agents/                              # OpenCode plugin Agent 定义（含 primary 主 agent）
 ├── scripts/                             # Tool wrappers（同时是 npm bin 入口） + Node 校验/脚手架脚本
 │   ├── validate-frontmatter.js
 │   ├── scaffold-artifact.js              # --type 选产物形态

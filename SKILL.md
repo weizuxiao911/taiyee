@@ -144,7 +144,7 @@ Phase 5  产出产物 ── 调用 scripts/scaffold-artifact.js + 产物校验 
 
 ## 主 agent
 
-通过 `agents/taiyee.md` 注册为 primary agent，作为太一造物器的统一入口。
+通过根 `AGENTS.md` 注册为 primary agent，作为太一造物器的统一入口。
 
 ## 安装
 
@@ -186,7 +186,7 @@ npx skills add weizuxiao911/taiyee
 taiyee/
 ├── SKILL.md                          # 太一本体（Agent Skills 入口）
 ├── README.md                         # 人类文档
-├── AGENTS.md                         # AI 维护规范
+├── AGENTS.md                         # OpenCode runtime primary agent 定义
 ├── LICENSE                           # MIT
 ├── CHANGELOG.md
 ├── package.json

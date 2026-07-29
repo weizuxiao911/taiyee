@@ -12,10 +12,10 @@ All notable changes to 太一 (Taiyee) will be documented in this file.
 
 ### Changed
 
-- `agents/taiyee.md` 注册为 `mode: primary`，由 plugin 入口动态注册。
+- 根 `AGENTS.md` 注册为 `mode: primary` OpenCode runtime agent。
 - `extension.js` 删除 `registerSkills()`、`skills.paths` 配置块；保留 `registerAgents()` 与 `loadTools()`。
 - AGENTS.md / README.md 移除双份同步规则与镜像章节。
-- 文档统一单一 `SKILL.md` 源描述，澄清 `agents/taiyee.md` 与根 SKILL.md 的角色分工。
+- 文档统一单一 `SKILL.md` 源描述，澄清 `AGENTS.md` 与根 SKILL.md 的角色分工。
 
 ## 0.2.0 - 2026-07-29
 

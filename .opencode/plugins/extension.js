@@ -1,9 +1,11 @@
 // taiyee OpenCode plugin entry.
 //
-// Just a registration shim: scans agents/ and scripts/, registers
-// them with the OpenCode runtime, returns Tools. Single-skill design —
-// the canonical SKILL.md lives at the project root (Agent Skills
-// protocol entry); this entry does NOT register Skill paths.
+// Just a registration shim. Single-role design — the canonical agent
+// lives at the project root as `AGENTS.md`. Loads tools from `scripts/`
+// and registers the root agent with the OpenCode runtime.
+//
+// SKILL.md stays at the project root (Agent Skills protocol entry);
+// this shim does NOT register Skill paths.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -12,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pluginRoot = path.resolve(__dirname, "../..")
-const agentsDir = path.join(pluginRoot, "agents")
+const agentFile = path.join(pluginRoot, "AGENTS.md")
 const toolsDir = path.join(pluginRoot, "scripts")
 
 function parseFrontmatter(markdown) {
@@ -31,20 +33,20 @@ function parseFrontmatter(markdown) {
   return { frontmatter, body: match[2].trimStart() }
 }
 
-function registerAgents(config) {
-  if (!fs.existsSync(agentsDir)) return
+function registerAgent(config) {
+  if (!fs.existsSync(agentFile)) return
+  const markdown = fs.readFileSync(agentFile, "utf8")
+  const { frontmatter, body } = parseFrontmatter(markdown)
+  // Use filename without extension as agent name when missing in frontmatter
+  const defaultName = "taiyee"
+  const agentName = frontmatter.name || defaultName
   config.agent ||= {}
-  for (const fileName of fs.readdirSync(agentsDir).filter((n) => n.endsWith(".md"))) {
-    const agentName = path.basename(fileName, ".md")
-    const markdown = fs.readFileSync(path.join(agentsDir, fileName), "utf8")
-    const { frontmatter, body } = parseFrontmatter(markdown)
-    config.agent[agentName] = {
-      ...config.agent[agentName],
-      description: frontmatter.description || `${agentName} agent`,
-      mode: frontmatter.mode || "subagent",
-      color: frontmatter.color,
-      prompt: body,
-    }
+  config.agent[agentName] = {
+    ...config.agent[agentName],
+    description: frontmatter.description || `${agentName} agent`,
+    mode: frontmatter.mode || "subagent",
+    color: frontmatter.color,
+    prompt: body,
   }
 }
 
@@ -80,7 +82,7 @@ export const ExtensionPlugin = async () => {
   const tools = await loadTools()
   return {
     config: async (config) => {
-      registerAgents(config)
+      registerAgent(config)
     },
     tool: tools,
   }
