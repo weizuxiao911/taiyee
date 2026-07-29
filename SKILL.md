@@ -166,7 +166,6 @@ npx skills add weizuxiao911/taiyee
 }
 ```
 
-> 太一的 `SKILL.md` 同时存在于项目根与 `skills/taiyee/SKILL.md`。前者是 Agent Skills 协议入口，后者是 OpenCode plugin 动态扫描入口；两份内容必须一致（修改时同步）。
 
 ## 使用
 
@@ -214,7 +213,6 @@ taiyee/
 │
 ├── src/                             # 非功能区（安装/运行时/测试）
 │   ├── skills/
-│   │   └── taiyee/SKILL.md         # SKILL.md 镜像（OpenCode plugin 扫描）
 │   └── tools/                      # Tool wrappers + npm bin
 │       ├── validate-frontmatter.js
 │       ├── scaffold-artifact.js    # 按 --type 生成产物骨架

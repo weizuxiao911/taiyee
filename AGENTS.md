@@ -17,14 +17,12 @@
 - **Agent Skills 协议**：`npx skills add weizuxiao911/taiyee`，跨 50+ runtime 一键安装（首选方式）
 - **OpenCode plugin 格式**：本地路径或 release 形式加载，按 `package.json.main` 指向 `.opencode/plugins/extension.js`（与 `opencode-plugin-template` 同构）
 
-> SKILL.md 双份维护：项目根 `SKILL.md`（Agent Skills 入口）+ `skills/taiyee/SKILL.md`（OpenCode plugin 动态扫描入口）。两份内容必须**严格同步**。
 
 ## 文件职责分工
 
 | 文件 | 面向 | 职责 |
 | --- | --- | --- |
 | `SKILL.md` | Agent runtime + 用户 | 太一的行为定义（触发条件、工作流、产物形态、自迭代） |
-| `skills/taiyee/SKILL.md` | OpenCode plugin 扫描 | 与根 SKILL.md 镜像同步 |
 | `README.md` | 人类用户 | 项目介绍、安装、使用、生态 |
 | `AGENTS.md` | AI 协作 | 本文件，定义项目治理与维护规则 |
 | `methodology/*.md` | Agent runtime（按需加载） | 五阶段方法论（澄清 / 调查 / 设计 / 编写 / 产出） |
@@ -50,7 +48,7 @@
 
 每次修改必须：
 
-1. **同步更新根 SKILL.md 与 `skills/taiyee/SKILL.md`**——两份内容必须完全一致
+（单 skill 设计：本仓库只有一份 `SKILL.md` 在项目根；无 mirror，无双份同步负担）
 2. 更新 `version` 字段
 3. 在 `CHANGELOG.md` 添加条目
 4. 验证 `examples/` 仍能通过 `npm run validate`
@@ -132,24 +130,17 @@
 - ❌ 在 SKILL.md 里写绝对路径
 - ❌ 在 SKILL.md 里提到具体 Agent runtime 的私有协议
 - ❌ 把 methodology/ 文档复制到 SKILL.md（双份维护会过期）
-- ❌ 让根 SKILL.md 与 `skills/taiyee/SKILL.md` 内容不同步
+（单一 `SKILL.md` 源已无镜像同步问题）
 - ❌ 把 tools 改成 `.ts`（兼容性原因，统一用 `.js`）
 - ❌ 在 `scripts/*.js` 顶层副作用执行（不写 CLI banner、不写示例输出）
 
-## SKILL.md 双份同步
+## 安装位置说明
 
-本仓库的 `SKILL.md` 在两处存在：
+本仓库的 `SKILL.md` 只在项目根存在一份：
 
-1. **项目根**：`./SKILL.md` — Agent Skills 协议入口（`npx skills add weizuxiao911/taiyee` 会读取此文件）
-2. **`skills/taiyee/SKILL.md`** — OpenCode plugin 扫描入口（`extension.js` 通过 `config.skills.paths` 注册此路径）
+- **项目根**：`./SKILL.md` — Agent Skills 协议入口（`npx skills add weizuxiao911/taiyee` 会读取此文件）
 
-修改 SKILL.md 后，**必须**：
-
-```bash
-cp SKILL.md skills/taiyee/SKILL.md
-```
-
-`npm run validate` 会同时检查两份。如果漂移，验证会报 `name "taiyee" 与目录名 "taiyee" 不一致` 之类的警告（取决于 runner 配置）。
+修改 SKILL.md 不需要同步任何镜像：直接编辑根文件即可。`agents/taiyee.md` 是 OpenCode runtime 的 primary agent（描述太一的行为），由 `.opencode/plugins/extension.js` 在加载时自动注册。
 
 ## Git 与发布
 
@@ -184,9 +175,9 @@ cp SKILL.md skills/taiyee/SKILL.md
 ## 维护节奏
 
 - **每周**：检查 issue / PR，更新 CHANGELOG
-- **每月**：回顾 examples/ 是否仍能通过 validate；同步根 SKILL.md 与镜像
+- **每月**：回顾 examples/ 是否仍能通过 validate
 - **每季度**：与女娲/仓颉/达尔文生态对齐，看是否有重复造轮子
-- **每次大改**：更新 SKILL.md 的 version（MAJOR 或 MINOR）+ 同步镜像
+- **每次大改**：更新 SKILL.md 的 version（MAJOR 或 MINOR）
 
 ## 反馈入口
 

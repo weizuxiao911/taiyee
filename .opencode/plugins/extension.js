@@ -1,18 +1,9 @@
 // taiyee OpenCode plugin entry.
 //
-// Per the opencode-plugin-template convention, this file is the
-// package.json.main entry. It dynamically scans the plugin root and
-// registers any Agents, Skills and Tools it finds.
-//
-// Layout:
-//
-//   agents/    # optional — Agent definitions (*.md)
-//   skills/    # optional — Skill collections (<skill-name>/SKILL.md)
-//   scripts/   # optional — OpenCode custom tools (*.js, exports *Tool)
-//
-// taiyee itself is not an Agent; the SKILL.md is exposed both at the
-// project root (for Agent Skills protocol) and at skills/taiyee/SKILL.md
-// (for OpenCode plugin dynamic scan). Both files must be kept in sync.
+// Just a registration shim: scans agents/ and scripts/, registers
+// them with the OpenCode runtime, returns Tools. Single-skill design —
+// the canonical SKILL.md lives at the project root (Agent Skills
+// protocol entry); this entry does NOT register Skill paths.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -22,7 +13,6 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pluginRoot = path.resolve(__dirname, "../..")
 const agentsDir = path.join(pluginRoot, "agents")
-const skillsDir = path.join(pluginRoot, "skills")
 const toolsDir = path.join(pluginRoot, "scripts")
 
 function parseFrontmatter(markdown) {
@@ -39,21 +29,6 @@ function parseFrontmatter(markdown) {
     frontmatter[key] = value
   }
   return { frontmatter, body: match[2].trimStart() }
-}
-
-function registerSkills(config) {
-  if (!fs.existsSync(skillsDir)) return
-  const entries = fs.readdirSync(skillsDir, { withFileTypes: true })
-  const skillDirs = entries.filter((e) => e.isDirectory())
-  if (skillDirs.length === 0) return
-  config.skills ||= {}
-  config.skills.paths ||= []
-  for (const entry of skillDirs) {
-    const skillPath = path.join(skillsDir, entry.name)
-    if (!config.skills.paths.includes(skillPath)) {
-      config.skills.paths.push(skillPath)
-    }
-  }
 }
 
 function registerAgents(config) {
@@ -83,10 +58,7 @@ function camelToSnake(value) {
 async function loadTools() {
   if (!fs.existsSync(toolsDir)) return {}
   const tools = {}
-  const files = fs
-    .readdirSync(toolsDir)
-    .filter((n) => n.endsWith(".js") && !n.startsWith("."))
-  for (const fileName of files) {
+  for (const fileName of fs.readdirSync(toolsDir).filter((n) => n.endsWith(".js") && !n.startsWith("."))) {
     const fullPath = path.join(toolsDir, fileName)
     try {
       const source = fs.readFileSync(fullPath, "utf8")
@@ -108,7 +80,6 @@ export const ExtensionPlugin = async () => {
   const tools = await loadTools()
   return {
     config: async (config) => {
-      registerSkills(config)
       registerAgents(config)
     },
     tool: tools,

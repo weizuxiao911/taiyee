@@ -2,6 +2,21 @@
 
 All notable changes to 太一 (Taiyee) will be documented in this file.
 
+## 0.3.0 - 2026-07-29
+
+### Breaking Changes
+
+- **单 skill 设计落地**：删除 `skills/taiyee/SKILL.md` 镜像。SKILL.md 只在项目根存在一份（Agent Skills 协议入口）。
+- `extension.js` 简化为只注册 Agents + Tools 的 shim，不再扫 `skills/`。
+- OpenCode plugin 加载后不再"看见"太一作为独立 Skill；调用靠 primary agent + Tools。
+
+### Changed
+
+- `agents/taiyee.md` 注册为 `mode: primary`，由 plugin 入口动态注册。
+- `extension.js` 删除 `registerSkills()`、`skills.paths` 配置块；保留 `registerAgents()` 与 `loadTools()`。
+- AGENTS.md / README.md 移除双份同步规则与镜像章节。
+- 文档统一单一 `SKILL.md` 源描述，澄清 `agents/taiyee.md` 与根 SKILL.md 的角色分工。
+
 ## 0.2.0 - 2026-07-29
 
 ### Breaking Changes
@@ -22,7 +37,7 @@ All notable changes to 太一 (Taiyee) will be documented in this file.
 - 新增工具 `scripts/scaffold-artifact.js`：按 `--type` 选产物形态 + 渲染模板变量
 - Phase 1 增加必填"产物形态"判定问题
 - 真实产物样例：`examples/sample-opencode-plugin/`（默认 opencode-plugin 形态样本）
-- SKILL.md 双份同步：项目根 + `skills/taiyee/SKILL.md`（OpenCode plugin 动态扫描入口）
+- SKILL.md 双份同步：项目根 + `skills/taiyee/SKILL.md`（OpenCode plugin 动态扫描入口）— **已在 0.3.0 移除**
 
 ### Changed
 

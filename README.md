@@ -47,7 +47,6 @@ npx skills add weizuxiao911/taiyee
 }
 ```
 
-> 太一的 `SKILL.md` 同时存在于项目根与 `skills/taiyee/SKILL.md`。前者是 Agent Skills 协议入口，后者是 OpenCode plugin 动态扫描入口；两份内容必须手动保持一致（修改后同步复制）。
 
 ## 使用
 
@@ -79,7 +78,6 @@ taiyee/
 ├── README.md                            # 本文件（人类文档）
 ├── LICENSE                              # MIT
 ├── SKILL.md                             # 太一本体（Agent Skills 入口）
-├── skills/taiyee/SKILL.md          # SKILL.md 镜像（OpenCode plugin 扫描入口）
 ├── AGENTS.md                            # AI 维护规范
 ├── CHANGELOG.md                         # 变更记录
 ├── package.json
@@ -96,12 +94,11 @@ taiyee/
 │   ├── skill-template.md               # Skill 章节模板
 │   └── frontmatter-template.md        # frontmatter 字段说明
 │
-├── src/                                 # 非功能区（安装/运行时）
-│   ├── skills/taiyee/SKILL.md          # 太一 SKILL.md 镜像
-│   └── tools/                          # Tool wrappers（同时是 npm bin 入口）
-│       ├── validate-frontmatter.js
-│       ├── scaffold-artifact.js        # --type 选产物形态
-│       └── inspect-skill.js
+├── agents/                              # OpenCode plugin Agent 定义（含 primary 主 agent）
+├── scripts/                             # Tool wrappers（同时是 npm bin 入口） + Node 校验/脚手架脚本
+│   ├── validate-frontmatter.js
+│   ├── scaffold-artifact.js              # --type 选产物形态
+│   └── inspect-skill.js
 │
 ├── examples/                            # 真实产物样例
 │   ├── writing-daily-report/SKILL.md   # 纯 Skill 形态样例
