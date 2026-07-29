@@ -1,6 +1,6 @@
 ---
 name: writing-daily-report
-version: 0.4.0
+version: 0.0.1
 description: Use when user wants to generate a structured daily work report from today's Git commits and manual notes. Examples: "写日报", "今天做了什么", "汇总今天的工作"
 license: MIT
 ---

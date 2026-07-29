@@ -1,6 +1,6 @@
 {
   "name": "taiyee",
-  "version": "0.4.0",
+  "version": "0.0.1",
   "description": "太一（Taiyee）：造物。把任何需求铸造成可安装、可触发、可验证、可复用的 Agent Skill",
   "private": true,
   "type": "module",

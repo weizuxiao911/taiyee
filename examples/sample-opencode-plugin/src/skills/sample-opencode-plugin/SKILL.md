@@ -1,6 +1,6 @@
 ---
 name: sample-opencode-plugin
-version: 0.4.0
+version: 0.0.1
 description: Use when demonstrating the opencode-plugin artifact template. Mirrors examples/sample-opencode-plugin/SKILL.md for OpenCode plugin dynamic scan.
 license: MIT
 ---
