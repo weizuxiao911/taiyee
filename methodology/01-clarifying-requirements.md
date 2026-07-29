@@ -15,26 +15,32 @@
 
 ## 必问清单
 
-按优先级排，前 2-3 个是必问：
+按优先级排，前 3 个是必问：
 
-1. **触发场景**（必问）
-   - 这个 skill 什么时候被触发？
+1. **产物形态**（必问）
+   - 想造什么形态的产物？
+   - `opencode-plugin`（默认）/ `skill` / `mcp-server` / `cli-tool` / 其他
+   - 不同形态走不同的 `templates/` 模板与封装方式
+   - 用户没明确时，默认推荐 `opencode-plugin`（满足双安装入口）
+
+2. **触发场景**（必问）
+   - 这个产物什么时候被触发？
    - 用户会说什么样的话？
    - 有没有具体的使用例子？
 
-2. **核心问题**（必问）
-   - 这个 skill 要解决的具体问题是什么？
+3. **核心问题**（必问）
+   - 这个产物要解决的具体问题是什么？
    - 如果做完了，用户能独立判断"成功"吗？标准是什么？
 
-3. **现有覆盖**（强烈建议问）
-   - 已经存在的 skill（本地 + GitHub）里，有没有能解决这个问题的？
+4. **现有覆盖**（强烈建议问）
+   - 已经存在的产物（本地 + GitHub）里，有没有能解决这个问题的？
    - 如果有，为什么不够用？要重新造？
 
-4. **输入输出**（复杂 skill 必问）
+5. **输入输出**（复杂产物必问）
    - 输入是什么？必需 + 可选 + 默认值？
    - 输出是什么？格式 + 质量标准？
 
-5. **约束**（涉及外部依赖时问）
+6. **约束**（涉及外部依赖时问）
    - 运行环境？依赖？权限？性能要求？
 
 ## 使用 `question` 工具
@@ -77,6 +83,8 @@ question({
 Phase 1 完成后，必须得到以下结构化信息（用于 Phase 2/3）：
 
 ```yaml
+artifact_type:           # 产物形态（必填）
+  "opencode-plugin"      # 之一
 trigger_examples:        # 用户可能说的话（3-5 个）
   - "帮我写本周周报"
   - "总结一下这周的工作"
@@ -85,8 +93,8 @@ problem:                 # 一句话核心问题
 success_criteria:        # 用户独立判断的标准
   - "1 页内"
   - "含进度/阻塞/下周计划三段"
-existing_skill_check:    # 已查过哪些 skill？为什么不够
-  - "checked: nuwa-skill / cangjie-skill / skill-craft → 不适用，原因：xxx"
+existing_skill_check:    # 已查过哪些产物？借鉴点 / 差异点
+  - "checked: nuwa-skill / cangjie-skill / skill-craft → 同源参考，重点借鉴 xxx"
 inputs:                  # 必需 + 可选 + 默认
   required: [git_log_range, user_notes]
   optional: [template_path]
@@ -114,7 +122,8 @@ constraints:
 
 Phase 1 输出物直接作为 Phase 2 的输入。重点传递给 Phase 2：
 
-- `trigger_examples`：检索现有 skill 时的关键词
+- `artifact_type`：决定 Phase 4 用哪个 `templates/<形态>/`
+- `trigger_examples`：检索现有产物时的关键词
 - `problem` 与 `success_criteria`：决定检索深度
 - `constraints`：影响 extractors/ 中 constraint-checklist 的范围
 

@@ -27,7 +27,7 @@
               "含本周完成/进行中/下周计划三段",
               "每条 commit 都被分类"
             ],
-            "existing_skill_check": "checked: nuwa-skill / cangjie-skill / skill-craft → 不适用",
+            "existing_skill_check": "checked: nuwa-skill / cangjie-skill / skill-craft → 同源参考，重点借鉴五阶段流水线 + extractors 结构",
             "inputs": {
               "required": ["git_log_range", "user_notes"],
               "optional": ["template_path"]

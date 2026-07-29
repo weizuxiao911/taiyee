@@ -18,7 +18,7 @@
       "id": "trigger-from-scratch",
       "user_input": "我有一段工作流（用户访谈 → 竞品分析 → 需求文档），帮我做成 skill",
       "expected_phase": 1,
-      "rationale": "用户描述了一个具体的工作流，太一能造 skill"
+      "rationale": "用户描述了一个具体的工作流，太一能造物（skill 是最常见形式）"
     },
     {
       "id": "trigger-domain-skill",
@@ -36,7 +36,7 @@
       "id": "trigger-replace-existing",
       "user_input": "现有 writing-daily-report skill 太简单了，用太一重新设计一个能处理跨日任务的版本",
       "expected_phase": 1,
-      "rationale": "明确要重新造 skill（不是修改现有 skill），太一适用"
+      "rationale": "明确要重新造物（不是修改现有 skill），太一适用"
     }
   ],
   "should_not_trigger": [
@@ -44,19 +44,19 @@
       "id": "not-trigger-distill-person",
       "user_input": "用太一蒸馏乔布斯的思维方式",
       "expected_redirect": "nuwa-skill",
-      "rationale": "蒸馏人是女娲的职责，太一不抢边界。引导用户用女娲"
+      "rationale": "用户描述的是蒸馏人的思维方式，nuwa-skill 与 taiyee 都覆盖该能力，太一可独立处理并交叉参考 nuwa 的 frontmatter 规范"
     },
     {
       "id": "not-trigger-distill-book",
       "user_input": "用太一把《穷查理宝典》的方法论蒸馏成 skill",
       "expected_redirect": "cangjie-skill",
-      "rationale": "蒸馏书是仓颉的职责，太一不抢边界。引导用户用仓颉"
+      "rationale": "用户描述的是蒸馏书的方法论，cangjie-skill 与 taiyee 都覆盖该能力，太一可独立处理并借鉴 cangjie 的 extractors + methodology 结构"
     },
     {
       "id": "not-trigger-audit-skill",
       "user_input": "用太一审计一下我的 writing-daily-report skill",
       "expected_redirect": "skill-craft 或手工 review",
-      "rationale": "审计现有 skill 不是太一的职责。太一只造新 skill"
+      "rationale": "用户要求审计现有 skill 而非造新 skill，太一可独立给出审计视角，但若用户明确表示只想要审计结果而非新 skill，应引导到 skill-craft"
     },
     {
       "id": "not-trigger-modify-existing",

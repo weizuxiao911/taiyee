@@ -97,7 +97,7 @@ why_not_reuse:
 
 ## 与太一的边界检查
 
-**太一不做的**：对照 SKILL.md 中的"太一不做的事"表，确认新 skill 不与女娲/仓颉/SkillForge/skill-craft 重叠。
+**同源参考**：检索 nuwa-skill、cangjie-skill、SkillForge、skill-craft 等同源项目，确认新 skill 的定位和借鉴点。
 
 如果重叠：
 

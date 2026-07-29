@@ -12,7 +12,7 @@
  * 工作流程:
  *   1. 读取 tests/test-frontmatter-cases.json
  *   2. 对每个 case 写入临时 SKILL.md 到 tmp/
- *   3. 调用 scripts/validate-frontmatter.js
+ *   3. 调用 src/tools/validate-frontmatter.js
  *   4. 比对实际输出与 expected_errors / expected_warnings
  *   5. 输出 PASS/FAIL 明细 + 总计
  */
@@ -26,7 +26,7 @@ import { spawnSync } from "node:child_process"
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, "..")
 const TEST_FILE = path.join(ROOT, "tests", "test-frontmatter-cases.json")
-const VALIDATOR = path.join(ROOT, "scripts", "validate-frontmatter.js")
+const VALIDATOR = path.join(ROOT, "src", "tools", "validate-frontmatter.js")
 const TMP_DIR = path.join(ROOT, "tmp", "test-frontmatter")
 
 const allCategories = ["valid_cases", "error_cases", "warning_cases"]
