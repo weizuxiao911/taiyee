@@ -1,11 +1,11 @@
 // taiyee OpenCode plugin entry.
 //
-// Just a registration shim. Single-role design — the canonical agent
-// lives at the project root as `AGENTS.md`. Loads tools from `scripts/`
-// and registers the root agent with the OpenCode runtime.
+// Registration shim that loads both root files:
+//   - `AGENTS.md`  → registered as the `taiyee` primary agent
+//   - `SKILL.md`   → registered as the `taiyee` Skill via skills.paths
 //
-// SKILL.md stays at the project root (Agent Skills protocol entry);
-// this shim does NOT register Skill paths.
+// Single-skill, single-agent design: no agents/ or skills/ wrappers.
+// All tools come from `scripts/`.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pluginRoot = path.resolve(__dirname, "../..")
 const agentFile = path.join(pluginRoot, "AGENTS.md")
+const skillFile = path.join(pluginRoot, "SKILL.md")
 const toolsDir = path.join(pluginRoot, "scripts")
 
 function parseFrontmatter(markdown) {
@@ -37,9 +38,7 @@ function registerAgent(config) {
   if (!fs.existsSync(agentFile)) return
   const markdown = fs.readFileSync(agentFile, "utf8")
   const { frontmatter, body } = parseFrontmatter(markdown)
-  // Use filename without extension as agent name when missing in frontmatter
-  const defaultName = "taiyee"
-  const agentName = frontmatter.name || defaultName
+  const agentName = frontmatter.name || "taiyee"
   config.agent ||= {}
   config.agent[agentName] = {
     ...config.agent[agentName],
@@ -47,6 +46,17 @@ function registerAgent(config) {
     mode: frontmatter.mode || "subagent",
     color: frontmatter.color,
     prompt: body,
+  }
+}
+
+function registerSkill(config) {
+  if (!fs.existsSync(skillFile)) return
+  config.skills ||= {}
+  config.skills.paths ||= []
+  // pluginRoot contains SKILL.md directly (no subdirectory). Add it as a skill path
+  // so the runtime can discover SKILL.md for the taiyee skill.
+  if (!config.skills.paths.includes(pluginRoot)) {
+    config.skills.paths.push(pluginRoot)
   }
 }
 
@@ -83,6 +93,7 @@ export const ExtensionPlugin = async () => {
   return {
     config: async (config) => {
       registerAgent(config)
+      registerSkill(config)
     },
     tool: tools,
   }
