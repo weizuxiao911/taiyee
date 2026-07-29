@@ -1,9 +1,9 @@
 // taiyee OpenCode plugin entry.
 //
-// Single-skill design: AGENTS.md at root is the OpenCode runtime primary agent;
-// skills/taiyee/SKILL.md is the Agent Skills protocol entry + OpenCode plugin
-// skill discovery. Both install methods (npx skills add / local plugin ref)
-// point at the same files — no mirror, no dual maintenance.
+// Single-skill design: AGENTS.md (root) is the OpenCode runtime primary agent;
+// SKILL.md (root) is the Agent Skills protocol entry + OpenCode plugin skill
+// discovery. Both install methods (npx skills add / local plugin reference)
+// point at the same files — no mirror, no skills/ wrapper.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pluginRoot = path.resolve(__dirname, "../..")
 const agentFile = path.join(pluginRoot, "AGENTS.md")
-const skillsDir = path.join(pluginRoot, "skills")
+const skillFile = path.join(pluginRoot, "SKILL.md")
 const toolsDir = path.join(pluginRoot, "scripts")
 
 function parseFrontmatter(markdown) {
@@ -47,20 +47,15 @@ function registerAgent(config) {
   }
 }
 
-function registerSkills(config) {
-  // Agent Skills protocol expects each skill to be a subdirectory containing SKILL.md.
-  // Scan skills/ for subdirs; add each as a skill path.
-  if (!fs.existsSync(skillsDir)) return
-  const entries = fs.readdirSync(skillsDir, { withFileTypes: true })
-  const skillDirs = entries.filter((e) => e.isDirectory())
-  if (skillDirs.length === 0) return
+function registerSkill(config) {
+  if (!fs.existsSync(skillFile)) return
+  // Both install paths share the single root SKILL.md.
+  // npx skills add reads this file as Agent Skills entry;
+  // OpenCode runtime discovers it as a skill path.
   config.skills ||= {}
   config.skills.paths ||= []
-  for (const entry of skillDirs) {
-    const skillPath = path.join(skillsDir, entry.name)
-    if (!config.skills.paths.includes(skillPath)) {
-      config.skills.paths.push(skillPath)
-    }
+  if (!config.skills.paths.includes(pluginRoot)) {
+    config.skills.paths.push(pluginRoot)
   }
 }
 
@@ -97,7 +92,7 @@ export const ExtensionPlugin = async () => {
   return {
     config: async (config) => {
       registerAgent(config)
-      registerSkills(config)
+      registerSkill(config)
     },
     tool: tools,
   }
