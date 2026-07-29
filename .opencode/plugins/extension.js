@@ -1,11 +1,9 @@
 // taiyee OpenCode plugin entry.
 //
-// Registration shim that loads both root files:
-//   - `AGENTS.md`  → registered as the `taiyee` primary agent
-//   - `SKILL.md`   → registered as the `taiyee` Skill via skills.paths
-//
-// Single-skill, single-agent design: no agents/ or skills/ wrappers.
-// All tools come from `scripts/`.
+// Single-skill design: AGENTS.md at root is the OpenCode runtime primary agent;
+// skills/taiyee/SKILL.md is the Agent Skills protocol entry + OpenCode plugin
+// skill discovery. Both install methods (npx skills add / local plugin ref)
+// point at the same files — no mirror, no dual maintenance.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -15,16 +13,16 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pluginRoot = path.resolve(__dirname, "../..")
 const agentFile = path.join(pluginRoot, "AGENTS.md")
-const skillFile = path.join(pluginRoot, "SKILL.md")
+const skillsDir = path.join(pluginRoot, "skills")
 const toolsDir = path.join(pluginRoot, "scripts")
 
 function parseFrontmatter(markdown) {
-  const match = markdown.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
+  const match = markdown.match(/---\n([\s\S]*?)\n---\n([\s\S]*)$/)
   if (!match) return { frontmatter: {}, body: markdown.trimStart() }
   const frontmatter = {}
   for (const line of match[1].split("\n")) {
     const trimmed = line.trim()
-    if (!trimmed) continue
+    if (!trimmed || trimmed.startsWith("#")) continue
     const idx = trimmed.indexOf(":")
     if (idx <= 0) continue
     const key = trimmed.slice(0, idx).trim()
@@ -36,27 +34,33 @@ function parseFrontmatter(markdown) {
 
 function registerAgent(config) {
   if (!fs.existsSync(agentFile)) return
-  const markdown = fs.readFileSync(agentFile, "utf8")
-  const { frontmatter, body } = parseFrontmatter(markdown)
-  const agentName = frontmatter.name || "taiyee"
+  const md = fs.readFileSync(agentFile, "utf8")
+  const { frontmatter, body } = parseFrontmatter(md)
+  const name = frontmatter.name || "taiyee"
   config.agent ||= {}
-  config.agent[agentName] = {
-    ...config.agent[agentName],
-    description: frontmatter.description || `${agentName} agent`,
+  config.agent[name] = {
+    ...config.agent[name],
+    description: frontmatter.description || `${name} agent`,
     mode: frontmatter.mode || "subagent",
     color: frontmatter.color,
     prompt: body,
   }
 }
 
-function registerSkill(config) {
-  if (!fs.existsSync(skillFile)) return
+function registerSkills(config) {
+  // Agent Skills protocol expects each skill to be a subdirectory containing SKILL.md.
+  // Scan skills/ for subdirs; add each as a skill path.
+  if (!fs.existsSync(skillsDir)) return
+  const entries = fs.readdirSync(skillsDir, { withFileTypes: true })
+  const skillDirs = entries.filter((e) => e.isDirectory())
+  if (skillDirs.length === 0) return
   config.skills ||= {}
   config.skills.paths ||= []
-  // pluginRoot contains SKILL.md directly (no subdirectory). Add it as a skill path
-  // so the runtime can discover SKILL.md for the taiyee skill.
-  if (!config.skills.paths.includes(pluginRoot)) {
-    config.skills.paths.push(pluginRoot)
+  for (const entry of skillDirs) {
+    const skillPath = path.join(skillsDir, entry.name)
+    if (!config.skills.paths.includes(skillPath)) {
+      config.skills.paths.push(skillPath)
+    }
   }
 }
 
@@ -93,7 +97,7 @@ export const ExtensionPlugin = async () => {
   return {
     config: async (config) => {
       registerAgent(config)
-      registerSkill(config)
+      registerSkills(config)
     },
     tool: tools,
   }
