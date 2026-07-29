@@ -1,0 +1,19 @@
+{
+  "name": "${name}",
+  "version": "0.1.0",
+  "description": "MCP server: ${title}",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "${name}": "src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "keywords": ["mcp", "model-context-protocol"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "*"
+  }
+}

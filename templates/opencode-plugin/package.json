@@ -1,0 +1,21 @@
+{
+  "name": "${name}",
+  "version": "0.1.0",
+  "description": "${title}",
+  "private": true,
+  "type": "module",
+  "main": ".opencode/plugins/extension.js",
+  "scripts": {
+    "validate": "node src/tools/validate-frontmatter.js",
+    "inspect": "node src/tools/inspect-skill.js"
+  },
+  "keywords": [
+    "opencode-plugin",
+    "agent"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@opencode-ai/plugin": "1.17.11"
+  }
+}
