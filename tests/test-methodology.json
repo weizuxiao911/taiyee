@@ -1,0 +1,271 @@
+{
+  "description": "太一五阶段方法论回归用例。每个 phase 用 input/output 标准化产出测试",
+  "version": "0.1.0",
+  "phases": [
+    {
+      "phase": 1,
+      "name": "澄清需求",
+      "methodology_doc": "methodology/01-clarifying-requirements.md",
+      "cases": [
+        {
+          "id": "phase1-weekly-report",
+          "user_input": "用太一造一个「写周报」的 skill",
+          "questions_to_ask": [
+            "周报写给谁看？（直属上级 / 跨团队 / 自己存档）",
+            "数据从哪来？（Git commits / 手动补充 / 混合）",
+            "输出格式是什么？（markdown / PDF / Slack 消息）"
+          ],
+          "expected_phase1_output": {
+            "trigger_examples": [
+              "帮我写本周周报",
+              "总结一下这周的工作",
+              "这周做了什么"
+            ],
+            "problem": "把本周零散的 Git commits + 人工补充汇总成结构化周报",
+            "success_criteria": [
+              "1 页内",
+              "含本周完成/进行中/下周计划三段",
+              "每条 commit 都被分类"
+            ],
+            "existing_skill_check": "checked: nuwa-skill / cangjie-skill / skill-craft → 不适用",
+            "inputs": {
+              "required": ["git_log_range", "user_notes"],
+              "optional": ["template_path"]
+            },
+            "outputs": {
+              "format": "markdown",
+              "sections": ["本周完成", "进行中", "阻塞", "下周计划"]
+            }
+          }
+        },
+        {
+          "id": "phase1-api-validator",
+          "user_input": "需要一个 skill 来校验 API 输入参数",
+          "questions_to_ask": [
+            "校验哪些字段？类型、范围、格式？",
+            "校验失败时如何处理？抛错 vs 自动修正 vs 警告？",
+            "是否有 schema 来源（OpenAPI / JSON Schema / 自定义）？"
+          ],
+          "expected_phase1_output": {
+            "trigger_examples": [
+              "校验这个请求",
+              "看看参数合不合法",
+              "validate this input"
+            ],
+            "problem": "在请求进入业务逻辑前，验证参数结构、类型、范围、格式",
+            "success_criteria": [
+              "返回结构化错误（字段名 + 失败原因）",
+              "校验时长 < 100ms",
+              "不修改输入参数"
+            ],
+            "inputs": {
+              "required": ["input_data", "schema"],
+              "optional": ["strict_mode", "locale"]
+            },
+            "outputs": {
+              "valid_result": "{ valid: true, normalized: {...} }",
+              "invalid_result": "{ valid: false, errors: [{ field, reason, code }] }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "调查方法论",
+      "methodology_doc": "methodology/02-investigating-methodology.md",
+      "extractors": [
+        "extractors/domain-research.md",
+        "extractors/existing-skill-survey.md",
+        "extractors/constraint-checklist.md"
+      ],
+      "cases": [
+        {
+          "id": "phase2-weekly-report",
+          "input_from_phase1": "phase1-weekly-report",
+          "parallel_outputs": {
+            "domain_research": {
+              "domain": "DevOps 文档写作",
+              "sources": [
+                {
+                  "title": "Conventional Commits 规范",
+                  "url": "https://www.conventionalcommits.org/",
+                  "relevance": "high"
+                },
+                {
+                  "title": "Google Engineering Practices - Code Review",
+                  "url": "https://google.github.io/eng-practices/",
+                  "relevance": "medium"
+                }
+              ],
+              "common_pitfalls": [
+                "只汇总 commit 不分类 → 失去结构化价值",
+                "周报过长 → 没人看",
+                "缺少阻塞项 → 错过协调时机"
+              ]
+            },
+            "existing_skill_survey": {
+              "local_checked": ["~/.agents/skills/ → 无同类"],
+              "github_found": [
+                {
+                  "name": "writing-daily-report",
+                  "url": "https://github.com/weizuxiao911/taiyee/examples/",
+                  "status": "可借鉴，但仅做日报"
+                }
+              ],
+              "differentiation": "周报需要跨日汇总 + 趋势对比，日报是单日聚合"
+            },
+            "constraint_checklist": {
+              "runtime_compatibility": ["claude_code", "codex", "openclaw", "opencode"],
+              "permissions": ["file_read", "shell(git log)", "file_write"],
+              "security": ["不读取 .git/config 之外的敏感文件"],
+              "performance": ["30s 内完成"],
+              "portability": ["路径通过参数传入"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "设计 skill 结构",
+      "methodology_doc": "methodology/03-designing-skill.md",
+      "cases": [
+        {
+          "id": "phase3-weekly-report",
+          "input_from_phase2": "phase2-weekly-report",
+          "expected_skeleton": {
+            "skill_name": "writing-weekly-report",
+            "description": "Use when user wants to summarize Git commits across 7 days + manual notes into a structured weekly report",
+            "not_for": [
+              "单日报告（用 writing-daily-report）",
+              "月度总结（用 writing-monthly-report）"
+            ],
+            "inputs": {
+              "required": ["git_log_range", "user_notes_path"],
+              "optional": ["template_path", "previous_week_report_path"],
+              "defaults": {
+                "git_log_range": "last 7 days"
+              }
+            },
+            "outputs": {
+              "format": "markdown",
+              "sections": ["本周完成", "进行中", "阻塞", "下周计划", "本周对比上周"],
+              "length": "≤ 1 页"
+            },
+            "workflow_steps": [
+              "获取本周 commits",
+              "按 Conventional Commits 分类",
+              "对比上周增减",
+              "合并人工 notes",
+              "渲染 markdown",
+              "写文件"
+            ],
+            "tools_needed": ["bash(git log)", "file"],
+            "error_handling": {
+              "recoverable": ["无 commits → 空周报 + 提示", "notes 文件不存在 → 仅 commits"],
+              "fatal": ["git 命令失败 → 抛回用户", "写入失败 → 抛回用户"]
+            },
+            "acceptance_criteria": [
+              "1 页内（≤ 5KB）",
+              "4 段齐全",
+              "每条 commit 都被分类",
+              "对比上周的差量计算正确"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "编写 SKILL.md",
+      "methodology_doc": "methodology/04-authoring-skill-md.md",
+      "template_doc": "templates/skill-template.md",
+      "cases": [
+        {
+          "id": "phase4-section-completeness",
+          "input_skeleton": "phase3-weekly-report",
+          "required_sections": [
+            "When to Use",
+            "Input",
+            "Workflow",
+            "Tools and MCP",
+            "Output",
+            "Error Handling",
+            "Standards",
+            "Constraints"
+          ],
+          "frontmatter_required_fields": ["name", "version", "description"],
+          "section_order": "fixed",
+          "max_lines": 500
+        },
+        {
+          "id": "phase4-template-application",
+          "input_skeleton": "phase3-api-validator",
+          "expected_template_path": "templates/skill-template.md",
+          "validation_script": "scripts/validate-frontmatter.js",
+          "expected_validation_result": "all checks passed"
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "产出可安装 skill",
+      "methodology_doc": "methodology/05-producing-skill.md",
+      "cases": [
+        {
+          "id": "phase5-scaffold-call",
+          "input_skill_name": "writing-weekly-report",
+          "command": "node scripts/scaffold-skill.js writing-weekly-report --path examples/",
+          "expected_structure": [
+            "writing-weekly-report/SKILL.md",
+            "writing-weekly-report/references/",
+            "writing-weekly-report/examples/"
+          ]
+        },
+        {
+          "id": "phase5-validation-pipeline",
+          "input_skill_dir": "examples/writing-weekly-report/",
+          "pipeline": [
+            "node scripts/validate-frontmatter.js examples/writing-weekly-report/SKILL.md",
+            "node scripts/inspect-skill.js examples/writing-weekly-report/"
+          ],
+          "expected_final_state": {
+            "frontmatter_validation": "passed (0 errors, 0 warnings)",
+            "structure": {
+              "SKILL.md": "exists, ≤ 500 lines",
+              "references/": "optional",
+              "examples/": "optional"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "end_to_end": [
+    {
+      "id": "e2e-simple-tool-skill",
+      "user_input": "用太一造一个「格式化 JSON」的 skill",
+      "expected_outcome": {
+        "phase1": "question: '简单到不需要 skill，直接用 jq 即可，是否真的需要 skill？'",
+        "if_user_confirms": {
+          "phase2": "skip domain research (trivial)",
+          "phase3": "name: formatting-json, 1 step, single Tool",
+          "phase4": "SKILL.md < 50 行",
+          "phase5": "delivered"
+        }
+      }
+    },
+    {
+      "id": "e2e-domain-methodology-skill",
+      "user_input": "用太一造一个「做用户访谈」的 skill",
+      "expected_outcome": {
+        "phase1": "question: 受众、长度、是否含录音转写",
+        "phase2": "domain_research: 用户研究方法论 + 现有 taking-meeting-notes skill 检索",
+        "phase3": "5-step workflow + 3 sections output",
+        "phase4": "SKILL.md 200-400 行",
+        "phase5": "delivered + examples/"
+      }
+    }
+  ]
+}

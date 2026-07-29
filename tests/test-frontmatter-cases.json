@@ -1,0 +1,130 @@
+{
+  "description": "validate-frontmatter.js 边界用例测试。覆盖 frontmatter 各种合法/非法格式",
+  "version": "0.1.0",
+  "runner": "scripts/validate-frontmatter.js",
+  "valid_cases": [
+    {
+      "id": "valid-minimal",
+      "description": "最小合法 frontmatter",
+      "frontmatter": "---\nname: writing-test\nversion: 0.1.0\ndescription: Use when testing validate script\n---\n\n# body",
+      "expected_errors": [],
+      "expected_warnings": []
+    },
+    {
+      "id": "valid-with-license",
+      "description": "含 license 字段",
+      "frontmatter": "---\nname: writing-test\nversion: 1.0.0\ndescription: Use when testing\nlicense: MIT\n---\n\n# body",
+      "expected_errors": [],
+      "expected_warnings": []
+    },
+    {
+      "id": "valid-long-description",
+      "description": "description 含具体例子",
+      "frontmatter": "---\nname: validating-api-input\nversion: 0.2.0\ndescription: Use when user provides untrusted input that must be validated against a JSON schema before processing. Examples: \"validate this user input\", \"check if this matches the schema\"\nlicense: MIT\n---\n\n# body",
+      "expected_errors": [],
+      "expected_warnings": []
+    }
+  ],
+  "error_cases": [
+    {
+      "id": "error-no-frontmatter",
+      "description": "完全没有 frontmatter",
+      "frontmatter": "# Just a heading\n\nNo frontmatter here.",
+      "expected_errors": ["frontmatter 不存在或格式错误"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-malformed-frontmatter",
+      "description": "frontmatter 分隔符缺失",
+      "frontmatter": "name: writing-test\nversion: 0.1.0\ndescription: Use when x\n\n# body",
+      "expected_errors": ["frontmatter 不存在或格式错误"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-missing-name",
+      "description": "缺 name 字段",
+      "frontmatter": "---\nversion: 0.1.0\ndescription: Use when x\n---\n\n# body",
+      "expected_errors": ["必填字段缺失: name"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-missing-version",
+      "description": "缺 version 字段",
+      "frontmatter": "---\nname: writing-test\ndescription: Use when x\n---\n\n# body",
+      "expected_errors": ["必填字段缺失: version"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-missing-description",
+      "description": "缺 description 字段",
+      "frontmatter": "---\nname: writing-test\nversion: 0.1.0\n---\n\n# body",
+      "expected_errors": ["必填字段缺失: description"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-name-camelcase",
+      "description": "name 用驼峰",
+      "frontmatter": "---\nname: WritingTest\nversion: 0.1.0\ndescription: Use when x\n---\n\n# body",
+      "expected_errors": ["name 格式错误"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-name-underscore",
+      "description": "name 用下划线",
+      "frontmatter": "---\nname: writing_test\nversion: 0.1.0\ndescription: Use when x\n---\n\n# body",
+      "expected_errors": ["name 格式错误"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-name-noun-only",
+      "description": "name 是纯名词（不是 verb-target 风格）",
+      "frontmatter": "---\nname: report-helper\nversion: 0.1.0\ndescription: Use when x\n---\n\n# body",
+      "expected_errors": ["name \"report-helper\" 是纯名词"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-version-format",
+      "description": "version 不是 semver 格式",
+      "frontmatter": "---\nname: writing-test\nversion: 1.0\ndescription: Use when x\n---\n\n# body",
+      "expected_errors": ["version 格式错误"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-version-non-numeric",
+      "description": "version 含非数字字符",
+      "frontmatter": "---\nname: writing-test\nversion: v1.0.0\ndescription: Use when x\n---\n\n# body",
+      "expected_errors": ["version 格式错误"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-description-wrong-start",
+      "description": "description 不以 'Use when' 开头",
+      "frontmatter": "---\nname: writing-test\nversion: 0.1.0\ndescription: 这是一个用于处理 X 的工具\n---\n\n# body",
+      "expected_errors": ["description 必须以 \"Use when\" 开头"],
+      "expected_warnings": []
+    },
+    {
+      "id": "error-description-english-lowercase",
+      "description": "description 用 'use when' 小写（区分大小写校验）",
+      "frontmatter": "---\nname: writing-test\nversion: 0.1.0\ndescription: use when testing\n---\n\n# body",
+      "expected_errors": ["description 必须以 \"Use when\" 开头"],
+      "expected_warnings": []
+    }
+  ],
+  "warning_cases": [
+    {
+      "id": "warn-description-too-long",
+      "description": "description 过长（> 300 字符）",
+      "frontmatter": "---\nname: writing-test\nversion: 0.1.0\ndescription: Use when user wants to do something very specific that requires multiple steps and detailed explanation with examples and clarifications about when it applies to the given situation in a comprehensive way that covers edge cases and includes multiple realistic user examples and detailed clarifications about boundary conditions and recovery scenarios\nlicense: MIT\n---\n\n# body",
+      "expected_errors": [],
+      "expected_warnings": ["description 过长"]
+    },
+    {
+      "id": "warn-body-too-long",
+      "description": "正文超过 500 行（runner 动态生成）",
+      "frontmatter": "GENERATE_LONG_BODY",
+      "expected_errors": [],
+      "expected_warnings": ["SKILL.md 正文过长"]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "taiyee",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "太一：造 skill 的 skill。元-skill 包，对标仓颉造字、女娲造人",
+  "keywords": [
+    "skill",
+    "meta-skill",
+    "skill-factory",
+    "agent-skill",
+    "taiyee"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "validate": "node scripts/validate-frontmatter.js examples/",
+    "inspect": "node scripts/inspect-skill.js",
+    "scaffold": "node scripts/scaffold-skill.js",
+    "test": "node tests/run-frontmatter-tests.js",
+    "test:frontmatter": "node tests/run-frontmatter-tests.js",
+    "test:examples": "node scripts/validate-frontmatter.js examples/"
+  }
+}

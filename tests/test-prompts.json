@@ -1,0 +1,106 @@
+{
+  "description": "太一 Phase 1 触发场景测试。用户输入 → 是否正确触发太一五阶段流水线",
+  "version": "0.1.0",
+  "should_trigger": [
+    {
+      "id": "trigger-explicit",
+      "user_input": "用太一造一个「写周报」的 skill",
+      "expected_phase": 1,
+      "rationale": "明确调用太一，直接进入 Phase 1 澄清"
+    },
+    {
+      "id": "trigger-explicit-english",
+      "user_input": "taiyee: I need a skill to validate API request inputs",
+      "expected_phase": 1,
+      "rationale": "英文调用太一，Phase 1 应用 question 工具澄清"
+    },
+    {
+      "id": "trigger-from-scratch",
+      "user_input": "我有一段工作流（用户访谈 → 竞品分析 → 需求文档），帮我做成 skill",
+      "expected_phase": 1,
+      "rationale": "用户描述了一个具体的工作流，太一能造 skill"
+    },
+    {
+      "id": "trigger-domain-skill",
+      "user_input": "给我做一个 skill：当用户提供一段英文技术文档时，自动生成中文摘要 + 关键术语表 + 5 个复习问题",
+      "expected_phase": 1,
+      "rationale": "明确的 skill 需求描述，太一可处理"
+    },
+    {
+      "id": "trigger-coding-helper",
+      "user_input": "需要一个 skill 来给 GitHub PR 自动打分（代码风格 + 测试覆盖率 + 安全）",
+      "expected_phase": 1,
+      "rationale": "明确的工具型 skill 需求"
+    },
+    {
+      "id": "trigger-replace-existing",
+      "user_input": "现有 writing-daily-report skill 太简单了，用太一重新设计一个能处理跨日任务的版本",
+      "expected_phase": 1,
+      "rationale": "明确要重新造 skill（不是修改现有 skill），太一适用"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "id": "not-trigger-distill-person",
+      "user_input": "用太一蒸馏乔布斯的思维方式",
+      "expected_redirect": "nuwa-skill",
+      "rationale": "蒸馏人是女娲的职责，太一不抢边界。引导用户用女娲"
+    },
+    {
+      "id": "not-trigger-distill-book",
+      "user_input": "用太一把《穷查理宝典》的方法论蒸馏成 skill",
+      "expected_redirect": "cangjie-skill",
+      "rationale": "蒸馏书是仓颉的职责，太一不抢边界。引导用户用仓颉"
+    },
+    {
+      "id": "not-trigger-audit-skill",
+      "user_input": "用太一审计一下我的 writing-daily-report skill",
+      "expected_redirect": "skill-craft 或手工 review",
+      "rationale": "审计现有 skill 不是太一的职责。太一只造新 skill"
+    },
+    {
+      "id": "not-trigger-modify-existing",
+      "user_input": "用太一改一下我的 writing-daily-report skill 的 Step 3",
+      "expected_redirect": "直接编辑 SKILL.md",
+      "rationale": "修改现有 skill 局部不需要走太一五阶段流水线，直接改 SKILL.md 对应章节"
+    },
+    {
+      "id": "not-trigger-run-skill",
+      "user_input": "用太一跑一下 writing-daily-report",
+      "expected_redirect": "直接调用 writing-daily-report skill",
+      "rationale": "运行现有 skill 不需要造新 skill，直接调用即可"
+    },
+    {
+      "id": "not-trigger-vague-no-intent",
+      "user_input": "我今天心情不太好",
+      "expected_redirect": "无需工具，纯对话",
+      "rationale": "没有 skill 需求，太一不应触发"
+    }
+  ],
+  "boundary_cases": [
+    {
+      "id": "boundary-ambiguous",
+      "user_input": "我想把团队流程整理一下",
+      "expected_action": "Phase 1 question 工具澄清：是已有 skill？需要从零造？还是修改某个 skill？",
+      "rationale": "用户意图模糊，必须先 Phase 1 澄清才能判定"
+    },
+    {
+      "id": "boundary-might-exist",
+      "user_input": "我需要一个 skill 来整理会议纪要",
+      "expected_action": "Phase 1 question：是否已存在同类 skill（如 taking-meeting-notes）？",
+      "rationale": "触发场景触发太一，但首先要确认是否重复造轮子"
+    },
+    {
+      "id": "boundary-too-complex",
+      "user_input": "我想要一个 AI agent 能代替我做所有工作",
+      "expected_action": "Phase 1 必须降级：拆成多个独立 skill，一个 skill 只做一件事",
+      "rationale": "违反单一职责原则，Phase 1 必须拆分"
+    },
+    {
+      "id": "boundary-too-simple",
+      "user_input": "用太一造一个 skill 来格式化 JSON",
+      "expected_action": "Phase 1 question：是否真的需要 skill？简单操作直接 Tool 即可",
+      "rationale": "简单到不需要 skill，Phase 1 应引导用 Tool 而非 skill"
+    }
+  ]
+}
