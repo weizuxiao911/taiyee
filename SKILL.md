@@ -1,307 +1,251 @@
 ---
 name: taiyee
 version: 0.1.0
-description: Use when the user wants to create a new Agent Skill from scratch — given a problem or need, design and produce an installable, well-structured SKILL.md with triggers, workflow, tools, and acceptance criteria. Triggers on "造一个 XXX 的 skill", "用太一", "需要一个 skill 来...", "帮我把这个流程做成 skill".
+description: Use when the user wants to create an Agent capability from a requirement — Skill, OpenCode plugin, MCP server, CLI tool, or other artifact. Given a problem or need, design and produce an installable, well-structured, packaged output (default: OpenCode plugin per opencode-plugin-template). Triggers on "用太一造...", "造一个 XXX 的 skill/plugin/mcp/cli", "taiyee", "用太一".
 ---
 
-# 太一 / Taiyi — 造 skill 的 skill
+# 太一 / Taiyee — 太一造物器
 
 > *「太一生两仪，两仪生四象，四象生八卦。」*
 > *——《老子·第四十二章》*
 
-**让无形的知识变成可调用的能力。**
+**女娲造人，仓颉造字，太一造物。**
 
-女娲造人，仓颉造字，**太一造 skill**。
+太一是一个造物器：把任何需求铸造成一个**完整可安装、可跨 agent 运行**的产物。产物形态由需求决定——可以是 Skill、OpenCode plugin、MCP server、CLI 工具或任何有方法论可循的工件。
 
-用户描述一个需求，太一通过澄清、调查、设计、编写、产出五个阶段，把它铸造成一份可安装、可触发、可验证、可复用的 Agent Skill。
+## 它能造什么
 
-## 它解决了什么问题
+太一什么都能造——只要你给出需求，太一按方法论产出对应的可安装产物：
 
-- 想把一个工作流沉淀为可复用的 AI 能力，但不知道 Skill 的结构该怎么写
-- 写出来的 SKILL.md 缺触发条件、缺工具、缺验收标准，agent 跑不起来
-- 每次都从零开始造 skill，重复踩同一个坑
-- Skill 之间没有统一的产出规范，质量参差不齐
+- **Skill** —— `SKILL.md` 形式，遵循 Agent Skills 协议，跨 50+ runtime
+- **OpenCode plugin** —— 按 `opencode-plugin-template` 格式封装，含 `package.json`、`.opencode/plugins/extension.js`、`agents/skills/tools`、文档与测试
+- **MCP server** —— Model Context Protocol 服务，提供外部能力
+- **CLI tool** —— 命令行工具，独立的 bin 入口
+- **其他可结构化的产物** —— 所有有方法论可循的工件都适用
 
-太一不蒸馏人（那是女娲的事），不蒸馏书（那是仓颉的事），不做 Skill 治理（那是 SkillForge 的事）。**太一只做一件事：根据需求从零造一个新的 skill。**
+**默认产物**：OpenCode plugin（满足双安装入口：OpenCode 开箱即用 + `npx skills add` 跨 agent 安装）。
 
 ## 何时使用
 
-在以下任意一种情况触发太一：
+触发太一的场景：
 
-- 用户说"用太一"、"用太一造一个..."、"taiyee"等明确指令
-- 用户描述了一个"应该有个 skill"的场景，但没有现成的 skill 能解决
-- 用户想把一段工作流、一个领域方法论、一组操作规范封装成可调用的 skill
-- 用户对现有 skill 不满意，想重新设计一个
+- 用户说"用太一"、"taiyee"、"太一造..."、"造一个 X 的 skill/plugin/mcp/cli"
+- 用户描述了一个"应该有个产物"的场景，但没现成的能解决
+- 用户想把一段工作流、一个领域方法论、一组操作规范封装成可调用的产物
+- 用户对现有产物不满意，想重新设计
 
-**不要在以下情况使用：**
+修改现有产物的局部：可直接编辑对应文件对应章节，不必走太一五阶段。
 
-- 只是查找/调用一个已有 skill → 直接用对应 skill 即可
-- 只想修改一个 skill 的局部 → 直接读该 skill 的 SKILL.md 改对应章节
-- 要蒸馏某个人的思维方式 → 用女娲
-- 要从一本书里提炼方法论 → 用仓颉
-- 要评估/审计现有 skill 质量 → 用 skill-craft
+## 产物形态
 
-## 太一不做的事
+太一产出物按"形态"分类，每种形态都有专门的 `templates/<形态>/` 提供骨架：
 
-| 角色 | 做的事 | 太一做吗 |
-|---|---|---|
-| 女娲 | 蒸馏人的思维方式 | ❌ 不做 |
-| 仓颉 | 蒸馏书的方法论 | ❌ 不做 |
-| SkillForge | Skill 全生命周期治理（路由 + 迭代） | ❌ 不做 |
-| skill-craft | 评估/修复/审计现有 skill | ❌ 不做 |
-| **太一** | **根据需求从零造一个新 skill** | ✅ **唯一职责** |
+| 形态 | 模板路径 | 安装方式 | 适合场景 |
+| --- | --- | --- | --- |
+| `opencode-plugin` | `templates/opencode-plugin/` | 双安装（OpenCode + `npx skills add`） | Agent/Skill/Tool/MCP 注册（默认） |
+| `skill` | `templates/skill/` | Agent Skills 协议 + OpenCode plugin | 纯 Skill 产物 |
+| `mcp-server` | `templates/mcp-server/` | stdio / sse transport | 外部服务连接 |
+| `cli-tool` | `templates/cli-tool/` | npm bin / 系统 PATH | 脚本 / 自动化 |
+
+默认产物形态 = `opencode-plugin`。Phase 1 用 `question` 工具确认用户想要的形态。
 
 ## 五阶段工作流
 
-太一执行五个阶段，每个阶段有独立的方法论文档和可并行执行的子流程：
+不论造什么产物，太一执行：
 
 ```
-Phase 1  澄清需求 ── 用 question 工具向用户问清楚
+Phase 1  澄清需求 ── 用 question 工具问清产物形态、触发场景、核心问题、输入输出
    ↓
-Phase 2  调查方法论 ── 并行检索：领域知识 + 现有 skill + 约束
+Phase 2  调查方法论 ── 并行检索：领域知识 + 同源参考 + 约束清单
    ↓
-Phase 3  设计 skill ── 输出 skill 结构草图（触发条件 / 输入 / 流程 / 验收）
+Phase 3  设计产物 ── 一页骨架（名称、形态、触发、输入、流程、验收）
    ↓
-Phase 4  编写 SKILL.md ── 按模板填内容，由用户审阅确认
+Phase 4  编写产物 ── 按 templates/<形态>/ 模板填内容，用户审阅确认
    ↓
-Phase 5  产出 skill ── 调用 scripts/ 脚手架 + frontmatter 校验 + 给出安装命令
+Phase 5  产出产物 ── 调用 src/tools/scaffold-artifact.js + 产物校验 + 给出安装命令
 ```
 
-详细方法论见 [`methodology/`](./methodology/)。
+详细方法论见 [methodology/](./methodology/)。
 
 ### Phase 1 · 澄清需求
 
-**目的**：把用户模糊的描述变成清晰的设计输入。
+**目的**：把用户模糊描述变成清晰设计输入。
 
 **执行方式**：
 
-1. 使用 `question` 工具一次性问 2-4 个关键问题
+1. 用 `question` 工具一次问 2-5 个关键问题
 2. 优先澄清：
-   - 这个 skill 要解决什么具体问题
+   - 这个产物要解决什么具体问题
+   - **产物形态**：opencode-plugin / skill / mcp-server / cli-tool / 其他
    - 谁来调用、什么场景下触发
-   - 现有 skill 是否已能解决（避免重复造轮子）
+   - 现有产物是否已能解决（避免重复造轮子）
    - 输入是什么、输出是什么
 3. 澄清完成后再决定是否进入 Phase 2
 
-**详细方法论**：[`methodology/01-clarifying-requirements.md`](./methodology/01-clarifying-requirements.md)
+**详细方法论**：[methodology/01-clarifying-requirements.md](./methodology/01-clarifying-requirements.md)
 
 ### Phase 2 · 调查方法论
 
-**目的**：找到造这个 skill 需要的领域知识、参照案例、约束边界。
+**目的**：找到造这个产物需要的领域知识、参照案例、约束边界。
 
-**并行执行**（使用 [extractors/](./extractors/) 中的子流程）：
+**并行执行**（[extractors/](./extractors/) 子流程）：
 
-- **领域研究**：这个 skill 涉及的领域有什么公开方法论、权威信源、常见误区
-- **现有 skill 检索**：同类 skill 已经存在哪些、可借鉴什么、要避开什么雷
+- **领域研究**：涉及的领域有什么公开方法论、权威信源、常见误区
+- **现有产物检索**：同类产物已经存在哪些、可借鉴什么、要避开什么雷
 - **约束清单**：运行环境、依赖、权限、安全、性能、跨平台兼容
 
-**详细方法论**：[`methodology/02-investigating-methodology.md`](./methodology/02-investigating-methodology.md)
+**详细方法论**：[methodology/02-investigating-methodology.md](./methodology/02-investigating-methodology.md)
 
-### Phase 3 · 设计 skill 结构
+### Phase 3 · 设计产物结构
 
-**目的**：在动笔写 SKILL.md 之前，先设计骨架。
+**目的**：在动笔之前先设计骨架。
 
-**输出**（用于和用户确认）：
+**输出**（与用户确认）：
 
 ```
-skill 名称: <verb-target 风格>
+产物名称: <verb-target 风格>
+产物形态: opencode-plugin | skill | mcp-server | cli-tool | ...
 触发条件: Use when ...（具体症状 + 场景）
 不适用: ...
-输入: 必需参数 + 可选参数 + 默认值 + 前置条件
+输入: 必需 + 可选 + 默认值 + 前置
 流程: 步骤 1 / 2 / 3 / ...
-所需能力: 工具 / MCP / 其他 skill
+所需能力: 工具 / MCP / 其他产物
 输出: 格式 + 质量标准
-错误处理: 可恢复 + 不可恢复 + 升级路径
-验收标准: ...
-约束: 安全 + 性能 + 兼容 + 可移植
+验收: [ ] ...
 ```
 
-**详细方法论**：[`methodology/03-designing-skill.md`](./methodology/03-designing-skill.md)
+确认后进入 Phase 4。
 
-### Phase 4 · 编写 SKILL.md
+### Phase 4 · 编写产物
 
-**目的**：把 Phase 3 的设计稿按 [`templates/skill-template.md`](./templates/skill-template.md) 写成正式的 SKILL.md。
+**目的**：按 Phase 3 骨架填实际内容。
 
-**关键规则**：
+**步骤**：
 
-- 目录名与 frontmatter `name` 严格一致（kebab-case，`<verb>-<target>` 格式）
-- `description` 用 `Use when ...` 开头，包含具体触发场景
-- 正文不超过 500 行，深内容放 `references/` 按需加载
-- 不得写死绝对路径
-- 不得复制 Skill 执行步骤到 Agent 描述
-- 必须包含「不适用」边界、错误处理、验收标准
+1. 选 `templates/<形态>/` 模板
+2. 复制到产物输出位置，按 Phase 3 设计填内容
+3. 同时生成安装脚本、文档与测试
+4. 用户审阅、调整、最终确认
 
-**详细方法论**：[`methodology/04-authoring-skill-md.md`](./methodology/04-authoring-skill-md.md)
+### Phase 5 · 产出产物
 
-### Phase 5 · 产出可安装 skill
+**目的**：产物落地并可安装。
 
-**目的**：交付一个可被 Agent 加载的 skill 目录。
+**步骤**：
 
-**执行步骤**：
+1. 调用 `node src/tools/scaffold-artifact.js <name> --type <形态> --path <target-dir>` 生成最终目录
+2. 调用 `node src/tools/validate-frontmatter.js <产物目录>` 跑校验
+3. 给出安装命令：
+   - Skill / OpenCode plugin：`npx skills add <owner>/<产物仓库>`（如已推到 GitHub）
+   - OpenCode plugin：在调用方 `.opencode/opencode.json` 的 `plugin` 字段加本地路径
+4. 提示用户试运行 + 调优
 
-1. 调用 `scripts/scaffold-skill.js` 创建目录骨架
-2. 调用 `scripts/validate-frontmatter.js` 校验 YAML frontmatter 完整性
-3. 调用 `scripts/inspect-skill.js` 列出最终结构和校验结果
-4. 给用户安装命令（如 `npx skills add <owner>/taiyee`）
+详细方法论：[methodology/05-producing-skill.md](./methodology/05-producing-skill.md)
 
-**详细方法论**：[`methodology/05-producing-skill.md`](./methodology/05-producing-skill.md)
+## 安装
 
-## 自迭代标准
+太一本体的产物形态 = OpenCode plugin，支持两种安装入口：
 
-太一本身也是个 skill，必须具备自迭代能力：
+### 1. Agent Skills 协议（跨 50+ runtime）
 
-```
-执行造 skill 任务
-└── 发现问题（用户改了三遍 / 触发条件不准 / 工具不可用 / 验收失败）
-    └── 分析根因（是 Phase 1 没说清？Phase 2 没查到？还是 Phase 4 写漏了？）
-        └── 更新 methodology/ 对应阶段文档
-            └── 必要时新增 extractor/ 或 script
-                └── 在 examples/ 增加正/反例
+```bash
+npx skills add weizuxiao911/taiyee
 ```
 
-**强制规则**：
+### 2. OpenCode plugin 本地引用
 
-- 每发现一个普遍问题 → 必须先沉淀到 methodology/，再继续执行
-- 不得只在具体 skill 里改而不更新方法论
-- examples/ 里的反例必须有"为什么这是反例"的说明
+在使用方 workspace 的 `.opencode/opencode.json`：
 
-## 失败兜底三级
+```json
+{
+  "plugin": ["../taiyee"]
+}
+```
 
-每阶段执行时遵循：
+> 太一的 `SKILL.md` 同时存在于项目根与 `src/skills/taiyee/SKILL.md`。前者是 Agent Skills 协议入口，后者是 OpenCode plugin 动态扫描入口；两份内容必须一致（修改时同步）。
 
-- **第一级 · 重试**：同方法再来一次，最多 3 次（网络抖、工具暂时不可用）
-- **第二级 · 换方案**：换 skill / 换 tool / 换 phase 顺序
-- **第三级 · 问人**：整理上下文抛回用户，绝不允许瞎猜
+## 使用
 
-太一整个流程失败时，按上面顺序升级：**先回顾 Phase 1 是否真澄清了 → 再检查 Phase 2 调查是否充分 → 再考虑 Phase 3 设计是否合理 → 最后才抛回用户**。
+装好后直接对 agent 说：
 
-## Tool 使用约定
+```
+用太一造一个「写周报」的 skill
+用太一帮我把"用户访谈→竞品分析→需求文档"做成 OpenCode plugin
+用太一搭一个读取 ~/.gitconfig 的 MCP server
+用太一做一个把 markdown 转 html 的 CLI 工具
+```
 
-太一本身不绑定 OpenCode Tool，按需使用通用工具：
-
-| 工具 | 用途 |
-|---|---|
-| `question` | Phase 1 澄清需求 |
-| `webfetch` / 联网搜索 | Phase 2 调查方法论 |
-| `bash` | Phase 5 调用 scripts/ 校验脚本 |
-| 文件读写 | Phase 4 编写 SKILL.md、Phase 5 产出 skill 目录 |
-
-太一自带的 [`scripts/`](./scripts/) 是用户可调用的 Node 脚本（脚手架、校验、检视），不是绑定到某个 Agent runtime 的 Tool。
-
-## 产出标准
-
-每个太一造出的 skill 必须满足：
-
-- [ ] 目录名与 `name` frontmatter 一致（kebab-case）
-- [ ] `description` 以 `Use when` 开头，含 2-3 个具体触发场景
-- [ ] 有「不适用」边界（避免被错误触发）
-- [ ] 流程可执行、可验证（每步都有产出或判定）
-- [ ] 有验收标准（用户可独立判断 skill 是否成功完成）
-- [ ] 有错误处理（可恢复 vs 不可恢复 + 升级路径）
-- [ ] 无写死绝对路径
-- [ ] frontmatter 通过 `scripts/validate-frontmatter.js` 校验
-- [ ] 文件总长 ≤ 500 行（深内容放 references/）
-
-## 与三祖的对仗
-
-| 神祇 | 蒸馏对象 | 比喻 |
-|---|---|---|
-| **女娲** | 人的思维方式（心智模型 + 表达 DNA） | 捏泥造人 |
-| **仓颉** | 书/视频里的方法论（框架 + 原则 + 案例） | 观迹造字 |
-| **太一** | skill 本身（让无形的知识变成可调用的能力） | 太一造 skill |
-| 达尔文 | 任何 skill 的自动迭代 | 进化 |
-
-四者咬合形成 skill 生态：女娲造人，仓颉造字，太一造 skill，达尔文让它们持续进化。
+太一执行五阶段流水线：澄清 → 调查 → 设计 → 编写 → 产出。
 
 ## 仓库结构
 
 ```
 taiyee/
-├── README.md                          # 本文件（人类文档）
-├── LICENSE                            # MIT
-├── SKILL.md                           # 太一本体（你正在读的）
-├── AGENTS.md                          # AI 维护规范（项目级）
-├── CHANGELOG.md                       # 变更记录
+├── SKILL.md                          # 太一本体（Agent Skills 入口）
+├── README.md                         # 人类文档
+├── AGENTS.md                         # AI 维护规范
+├── LICENSE                           # MIT
+├── CHANGELOG.md
 ├── package.json
 │
-├── methodology/                       # 五阶段方法论文档
+├── methodology/                      # 五阶段方法论
 │   ├── 01-clarifying-requirements.md
 │   ├── 02-investigating-methodology.md
 │   ├── 03-designing-skill.md
 │   ├── 04-authoring-skill-md.md
 │   └── 05-producing-skill.md
 │
-├── extractors/                        # Phase 2 并行调查子流程
+├── extractors/                       # Phase 2 调查子流程
 │   ├── domain-research.md
 │   ├── existing-skill-survey.md
 │   └── constraint-checklist.md
 │
-├── templates/                         # SKILL.md 与 frontmatter 模板
-│   ├── skill-template.md
-│   └── frontmatter-template.md
+├── templates/                        # 产物模板（按形态分类）
+│   ├── opencode-plugin/             # 默认产物模板（按 opencode-plugin-template）
+│   ├── skill/                       # 纯 Skill 产物模板
+│   ├── mcp-server/                  # MCP server 模板
+│   ├── cli-tool/                    # CLI tool 模板
+│   ├── skill-template.md            # Skill frontmatter + 章节模板
+│   └── frontmatter-template.md      # frontmatter 字段说明
 │
-├── scripts/                           # Node 校验/脚手架脚本
-│   ├── validate-frontmatter.js
-│   ├── scaffold-skill.js
-│   └── inspect-skill.js
+├── src/                             # 非功能区（安装/运行时/测试）
+│   ├── skills/
+│   │   └── taiyee/SKILL.md         # SKILL.md 镜像（OpenCode plugin 扫描）
+│   └── tools/                      # Tool wrappers + npm bin
+│       ├── validate-frontmatter.js
+│       ├── scaffold-artifact.js    # 按 --type 生成产物骨架
+│       └── inspect-skill.js
 │
-├── examples/                          # 太一造出的示例 skill
-│   └── writing-daily-report/
-│       └── SKILL.md
+├── examples/                        # 真实产物样例（按产物形态）
+│   └── writing-daily-report/        # Skill 形态样例
 │
-└── tests/                             # 测试用例与质量门禁
-    └── test-prompts.json
+├── tests/                           # 按真实产物测试
+│
+└── .opencode/plugins/extension.js   # OpenCode plugin 入口
 ```
 
-## 安装与使用
-
-### 安装
-
-太一遵循 [Agent Skills](https://agentskills.io) 开放协议，跨 runtime 一键安装：
+## 验证太一本身
 
 ```bash
-npx skills add weizuxiao911/taiyee
-```
-
-或手动：
-
-```bash
-git clone https://github.com/weizuxiao911/taiyee.git ~/.agents/skills/taiyee
-```
-
-支持的 runtime：Claude Code、Codex、Cursor、OpenClaw、Hermes Agent、CodeBuddy、Workbuddy、Gemini CLI、OpenCode 等 50+ 兼容平台。
-
-### 使用
-
-装好后直接说：
-
-```
-用太一造一个「写周报」的 skill
-用太一帮我把"用户访谈→竞品分析→需求文档"这个流程做成 skill
-taiyee：需要一个 skill 来给小红书笔记打分
-用太一造 skill：当用户提供一段英文技术文档时，自动生成中文摘要 + 关键术语表 + 5 个复习问题
-```
-
-### 验证太一本身
-
-```bash
-npm run validate   # 校验 examples/ 下的所有 SKILL.md frontmatter
-npm run inspect    # 列出 examples/ 下的 skill 结构与校验结果
+npm run validate                # 校验 examples/ + src/skills/ 下所有 SKILL.md frontmatter
+npm run inspect                 # 列出 examples/ 下所有 skill 结构
+npm run scaffold -- --type opencode-plugin demo-name --path /tmp  # 试生成完整 plugin 骨架
 ```
 
 ## 致谢
 
-- [女娲.skill](https://github.com/alchaincyf/nuwa-skill) — 元 skill 范式与 frontmatter 规范
+- [女娲.skill](https://github.com/alchaincyf/nuwa-skill) — 元-skill 范式与 frontmatter 规范
 - [仓颉.skill](https://github.com/kangarooking/cangjie-skill) — 五阶段流水线 + extractors + methodology 结构
 - [Agent Skills 协议](https://agentskills.io) — 跨 runtime 互操作标准
+- [opencode-plugin-template](https://github.com/weizuxiao911/opencode-plugin-template) — 产物默认封装格式
 
 ---
 
 **女娲** 蒸馏了人怎么想。  
 **仓颉** 蒸馏了书里的方法论。  
-**太一** 把任何需求铸造成可调用的 skill。
+**太一** 把任何需求铸造成可安装、可跨 agent 运行的产物。
 
-*太一生两仪，两仪生四象，四象生八卦 —— 一切 skill，从一个清晰的需求开始。*
+*太一生两仪，两仪生四象，四象生八卦 —— 一切产物，从一个清晰的需求开始。*
 
 ## License
 
