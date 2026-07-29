@@ -1,6 +1,6 @@
 import { tool } from "@opencode-ai/plugin"
 
-export const exampleTool = tool({
+export const reverseStringTool = tool({
   description: "示例 Tool：返回输入字符串的反转",
   args: {
     input: tool.schema.string().describe("待反转的字符串"),

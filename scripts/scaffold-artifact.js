@@ -20,7 +20,9 @@ function toTitle(skillName) {
 }
 
 function render(tpl, vars) {
-  return tpl.replace(/\$\{(\w+)\}/g, (_, key) =>
+  // 占位符为 {{var}} 风格：不与 JS 模板字符串 ${...} 冲突，
+  // 模板内代码的运行时插值（如 ${fileName}）原样保留。
+  return tpl.replace(/\{\{(\w+)\}\}/g, (_, key) =>
     Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : "",
   )
 }
@@ -52,11 +54,6 @@ function copyTemplate(srcDir, destDir, vars) {
   }
 }
 
-function gitkeepIfEmpty(dir) {
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, ".gitkeep"), "")
-}
-
 function runScaffold({ name, type, targetPath }) {
   if (!name) throw new Error("缺少必填参数: name")
   if (!NAME_PATTERN.test(name)) {
@@ -85,11 +82,6 @@ function runScaffold({ name, type, targetPath }) {
   // 复制模板文件
   copyTemplate(srcTemplateDir, dest, vars)
 
-  // opencode-plugin 形态：额外补 .gitkeep 占位，让用户能直接 add 空目录
-  if (type === "opencode-plugin") {
-    gitkeepIfEmpty(path.join(dest, "src", "agents"))
-  }
-
   return {
     dest,
     type,
@@ -111,6 +103,22 @@ function listFiles(dir, prefix = "") {
   return out
 }
 
+const NEXT_STEPS = {
+  "opencode-plugin": [
+    "编辑 SKILL.md 与 agents/，按模板填各章节",
+    "在 scripts/ 补工具实现",
+  ],
+  skill: ["编辑 SKILL.md，按模板填各章节"],
+  "mcp-server": ["在 src/server.js 注册 tools/resources", "补 package.json 依赖并 npm install"],
+  "cli-tool": ["在 src/cli.js 实现 run 逻辑", "在 src/index.js 补库函数"],
+}
+
+function nextSteps(type, dest) {
+  const steps = NEXT_STEPS[type] || ["按模板填内容"]
+  return steps.map((s, i) => `  ${i + 1}. ${s}`).join("\n") +
+    `\n  ${steps.length + 1}. 跑 node scripts/validate-frontmatter.js ${dest} 校验`
+}
+
 export const scaffoldArtifactTool = tool({
   description: "按产物形态（opencode-plugin | skill | mcp-server | cli-tool）从 templates/ 生成产物骨架。生成结果遵循 OpenCode 插件封装格式。",
   args: {
@@ -126,7 +134,7 @@ export const scaffoldArtifactTool = tool({
     const result = runScaffold({ name: args.name, type, targetPath: args.targetPath })
     return {
       title: `Artifact scaffolded: ${args.name} (${type})`,
-      output: `✓ 已创建 ${result.dest}\n  共 ${result.files} 个文件\n\n下一步：\n  1. 编辑 SKILL.md 填各章节\n  2. 按形态补具体实现\n  3. 跑 node scripts/validate-frontmatter.js ${result.dest} 校验`,
+      output: `✓ 已创建 ${result.dest}\n  共 ${result.files} 个文件\n\n下一步：\n${nextSteps(type, result.dest)}`,
       metadata: result,
     }
   },
@@ -146,7 +154,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`  文件数: ${result.files}`)
   console.log(``)
   console.log(`下一步:`)
-  console.log(`  1. 编辑 SKILL.md，按模板填各章节`)
-  console.log(`  2. 按形态补具体实现（agents/skills/tools）`)
-  console.log(`  3. 跑 node scripts/validate-frontmatter.js ${result.dest} 校验`)
+  console.log(nextSteps(args.type, result.dest))
 }

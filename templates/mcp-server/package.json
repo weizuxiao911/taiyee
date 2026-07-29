@@ -1,11 +1,11 @@
 {
-  "name": "${name}",
+  "name": "{{name}}",
   "version": "0.1.0",
-  "description": "MCP server: ${title}",
+  "description": "MCP server: {{title}}",
   "type": "module",
   "main": "src/server.js",
   "bin": {
-    "${name}": "src/server.js"
+    "{{name}}": "src/server.js"
   },
   "scripts": {
     "start": "node src/server.js"

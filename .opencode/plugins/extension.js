@@ -1,9 +1,11 @@
 // taiyee OpenCode plugin entry.
 //
-// Single-skill design: AGENTS.md (root) is the OpenCode runtime primary agent;
+// Single-source design: agents/*.md are the product agent definitions;
 // SKILL.md (root) is the Agent Skills protocol entry + OpenCode plugin skill
 // discovery. Both install methods (npx skills add / local plugin reference)
 // point at the same files — no mirror, no skills/ wrapper.
+// AGENTS.md (root) is reserved for AI collaboration rules and is NOT
+// registered as an agent.
 
 import fs from "node:fs"
 import path from "node:path"
@@ -12,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pluginRoot = path.resolve(__dirname, "../..")
-const agentFile = path.join(pluginRoot, "AGENTS.md")
+const agentsDir = path.join(pluginRoot, "agents")
 const skillFile = path.join(pluginRoot, "SKILL.md")
 const toolsDir = path.join(pluginRoot, "scripts")
 
@@ -32,18 +34,20 @@ function parseFrontmatter(markdown) {
   return { frontmatter, body: match[2].trimStart() }
 }
 
-function registerAgent(config) {
-  if (!fs.existsSync(agentFile)) return
-  const md = fs.readFileSync(agentFile, "utf8")
-  const { frontmatter, body } = parseFrontmatter(md)
-  const name = frontmatter.name || "taiyee"
+function registerAgents(config) {
+  if (!fs.existsSync(agentsDir)) return
   config.agent ||= {}
-  config.agent[name] = {
-    ...config.agent[name],
-    description: frontmatter.description || `${name} agent`,
-    mode: frontmatter.mode || "subagent",
-    color: frontmatter.color,
-    prompt: body,
+  for (const fileName of fs.readdirSync(agentsDir).filter((n) => n.endsWith(".md") && !n.startsWith("."))) {
+    const md = fs.readFileSync(path.join(agentsDir, fileName), "utf8")
+    const { frontmatter, body } = parseFrontmatter(md)
+    const name = frontmatter.name || path.basename(fileName, ".md")
+    config.agent[name] = {
+      ...config.agent[name],
+      description: frontmatter.description || `${name} agent`,
+      mode: frontmatter.mode || "subagent",
+      color: frontmatter.color,
+      prompt: body,
+    }
   }
 }
 
@@ -91,7 +95,7 @@ export const Extension = async () => {
   const tools = await loadTools()
   return {
     config: async (config) => {
-      registerAgent(config)
+      registerAgents(config)
       registerSkill(config)
     },
     tool: tools,

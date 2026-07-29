@@ -47,7 +47,7 @@ npx skills add <owner>/sample-opencode-plugin
 
 ## Tools and MCP
 
-- `example_tool`: 反转字符串的演示 Tool
+- `reverse_string`: 反转字符串的演示 Tool
 
 ## Output
 

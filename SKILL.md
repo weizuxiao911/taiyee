@@ -1,6 +1,6 @@
 ---
 name: taiyee
-version: 0.0.1
+version: 0.0.2
 description: |
   Use when the user wants to create an Agent capability from a requirement. Generates installable artifacts such as Skills, OpenCode plugins, MCP servers or CLI tools. Triggers on 用太一造, taiyee or 造一个 X skill plugin mcp cli.
 license: MIT

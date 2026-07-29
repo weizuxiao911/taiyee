@@ -20,13 +20,26 @@ function parseFrontmatter(content) {
   const match = content.match(/^---\n([\s\S]*?)\n---\n/)
   if (!match) return null
   const frontmatter = {}
-  for (const line of match[1].split("\n")) {
-    const trimmed = line.trim()
+  const lines = match[1].split("\n")
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim()
     if (!trimmed || trimmed.startsWith("#")) continue
     const idx = trimmed.indexOf(":")
     if (idx <= 0) continue
     const key = trimmed.slice(0, idx).trim()
-    const value = trimmed.slice(idx + 1).trim().replace(/^["']|["']$/g, "")
+    let value = trimmed.slice(idx + 1).trim()
+    // YAML block scalar（key: | 或 key: >，可带 -/+ chomping）：消费后续缩进行
+    if (/^[|>][+-]?$/.test(value)) {
+      const folded = value.startsWith(">")
+      const blockLines = []
+      while (i + 1 < lines.length && /^[ \t]+\S/.test(lines[i + 1])) {
+        i++
+        blockLines.push(lines[i].trim())
+      }
+      value = folded ? blockLines.join(" ") : blockLines.join("\n")
+    } else {
+      value = value.replace(/^["']|["']$/g, "")
+    }
     frontmatter[key] = value
   }
   return frontmatter
@@ -72,7 +85,7 @@ function validateFile(skillPath) {
     warnings.push(`description 过长 (${fm.description.length} 字符，建议 ≤ 300)`)
   }
   if (fm.name) {
-    const dirName = path.basename(path.dirname(skillPath))
+    const dirName = path.basename(path.dirname(path.resolve(skillPath)))
     if (dirName !== fm.name && dirName !== path.basename(skillPath, ".md")) {
       warnings.push(`name "${fm.name}" 与目录名 "${dirName}" 不一致（部分 runtime 会拒绝加载）`)
     }
@@ -134,14 +147,14 @@ export const validateFrontmatterTool = tool({
 })
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const target = process.argv[2]
-  if (!target) {
-    console.error("用法: node scripts/validate-frontmatter.js <path>")
+  const targets = process.argv.slice(2)
+  if (targets.length === 0) {
+    console.error("用法: node scripts/validate-frontmatter.js <path> [path...]")
     process.exit(1)
   }
   let results
   try {
-    results = runValidation(target)
+    results = targets.flatMap((t) => runValidation(t))
   } catch (err) {
     console.error(String(err.message || err))
     process.exit(1)

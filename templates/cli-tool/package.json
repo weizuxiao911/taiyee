@@ -1,11 +1,11 @@
 {
-  "name": "${name}",
+  "name": "{{name}}",
   "version": "0.1.0",
-  "description": "CLI tool: ${title}",
+  "description": "CLI tool: {{title}}",
   "type": "module",
   "main": "src/index.js",
   "bin": {
-    "${name}": "src/cli.js"
+    "{{name}}": "src/cli.js"
   },
   "scripts": {
     "start": "node src/cli.js"

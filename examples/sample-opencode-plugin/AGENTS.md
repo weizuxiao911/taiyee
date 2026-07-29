@@ -1,20 +1,20 @@
 # AGENTS.md · Sample Opencode Plugin
 
-> 本文件是 AI 协作规范。AI 在 `sample-opencode-plugin/` 目录工作时必读。
+> 本文件是 AI 协作维护规范。AI 在 `sample-opencode-plugin/` 目录做维护工作时必读。
+> 产品 agent 定义在 `agents/`（由 OpenCode plugin 注册）；本文件不是产品 prompt，不要把产品 prompt 写进本文件。
 
 ## 目录职责
 
-- `SKILL.md`: Agent Skills 入口（也作 `skills/<name>/SKILL.md` 镜像）
-- `agents/`: Agent 定义（*.md）
-- `skills/<name>/SKILL.md`: OpenCode plugin 扫描的 Skill
-- `scripts/*.js`: OpenCode custom tools（`tool()` 包装，`.js`）
-- `.opencode/plugins/extension.js`: Plugin 入口
+- `SKILL.md`: Agent Skills 协议入口（双安装入口共享此唯一文件，无镜像）
+- `agents/*.md`: 产品 agent 定义（frontmatter + prompt 正文），由 extension.js 扫描注册
+- `scripts/*.js`: OpenCode custom tools（`tool()` 包装 + CLI 入口双形态）
+- `.opencode/plugins/extension.js`: Plugin 入口（registerAgents + registerSkill + loadTools）
 
 ## 修改规则
 
-- 公共契约变更 → 同步 SKILL.md 与 skills/<name>/SKILL.md
-- 依赖增删 → 更新 package.json + 跑通测试
-- Agent/Tool/MCP 增删 → 更新 README 与 root 索引
+- 本仓库是太一 opencode-plugin 模板的样例实例；结构变更先在 `templates/opencode-plugin/` 改，再同步本仓库，跑 `npm run test:drift` 确认。
+- `scripts/validate-frontmatter.js`、`scripts/inspect-skill.js` 是太一 `scripts/` 同名文件的字节级副本，不得单独修改。
+- 依赖增删 → 更新 package.json + 跑通测试。
 
 ## 自迭代
 

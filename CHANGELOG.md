@@ -2,6 +2,28 @@
 
 All notable changes to 太一 (Taiyee) will be documented in this file.
 
+## 0.0.2 - 2026-07-30
+
+### 架构对齐：single-source + agents/ 拆分
+
+**问题**：`templates/opencode-plugin` 停留在太一已抛弃的镜像架构（`src/` 层 + `skills/<name>/SKILL.md` 人肉镜像），与太一自身的 single-source 架构漂移；且 `render()` 会吞掉模板内 JS 运行时 `${...}` 插值，生成的产物多个文件出生即坏。
+
+**架构对齐**：
+- `templates/opencode-plugin` 与 `examples/sample-opencode-plugin` 删除 `src/` 层和镜像 SKILL.md，与太一自身同构：根 SKILL.md 唯一入口 + `agents/` + `scripts/` + 特化 `extension.js`
+- 产品 agent prompt 迁至 `agents/taiyee.md`；根 `AGENTS.md` 回归纯 AI 协作维护规范，不再兼作产品 prompt（避免被维护方 AI 当指令自动加载）
+- `extension.js` 从"读单个 AGENTS.md"改为扫描 `agents/*.md` 注册（registerAgents + registerSkill + loadTools）
+
+**Bug 修复**：
+- `scaffold-artifact.js` render() 占位符改为 `{{var}}` 风格（全部四种形态模板同步迁移），JS 运行时 `${...}` 插值原样保留
+- 模板内 `validate-frontmatter.js` / `inspect-skill.js` 由相对路径 wrapper（产物独立成仓库后必坏）替换为太一 `scripts/` 真实现字节级副本
+- `validate-frontmatter.js`：CLI 支持多 path（原静默吞参）、支持 YAML block scalar、修复裸文件名目录名误报
+- 清理 `package.json` 失效引用（`skills/taiyee/`）；scaffold 下一步提示按产物形态区分
+- 示范 Tool 导出改名 `reverseStringTool`（注册名 `reverse_string`，原名 `example` 与文档不符）
+
+**一致性机制**：
+- 新增 `tests/run-drift-tests.js`：强制太一 / 模板 / example 三处共享 scripts 字节一致、extension.js 为模板精确渲染、无 `src/` 层；并入 `npm test`
+- 同步规则写入 `AGENTS.md` 修改规则
+
 ## 0.0.1 - 2026-07-29
 
 ### Initial Release

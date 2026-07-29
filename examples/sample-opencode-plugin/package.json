@@ -1,13 +1,13 @@
 {
   "name": "sample-opencode-plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sample Opencode Plugin",
   "private": true,
   "type": "module",
   "main": ".opencode/plugins/extension.js",
   "scripts": {
-    "validate": "node scripts/validate-frontmatter.js",
-    "inspect": "node scripts/inspect-skill.js"
+    "validate": "node scripts/validate-frontmatter.js SKILL.md",
+    "inspect": "node scripts/inspect-skill.js ."
   },
   "keywords": [
     "opencode-plugin",

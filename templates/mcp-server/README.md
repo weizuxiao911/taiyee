@@ -1,4 +1,4 @@
-# ${title}
+# {{title}}
 
 ## 安装
 
@@ -9,7 +9,7 @@ npm install
 ## 启动
 
 ```bash
-npx ${name}
+npx {{name}}
 ```
 
 ## 在 OpenCode 中使用
@@ -17,9 +17,9 @@ npx ${name}
 ```json
 {
   "mcp": {
-    "${name}": {
+    "{{name}}": {
       "type": "local",
-      "command": ["npx", "-y", "${name}"],
+      "command": ["npx", "-y", "{{name}}"],
       "enabled": true
     }
   }

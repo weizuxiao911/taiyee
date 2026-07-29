@@ -1,6 +1,6 @@
 {
   "name": "taiyee",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "太一（Taiyee）：造物。把任何需求铸造成可安装、可触发、可验证、可复用的 Agent Skill",
   "private": true,
   "type": "module",
@@ -11,12 +11,12 @@
     "taiyee-scaffold": "scripts/scaffold-artifact.js"
   },
   "scripts": {
-    "validate": "node scripts/validate-frontmatter.js examples/ skills/taiyee/",
-    "validate:src-skill": "node scripts/validate-frontmatter.js skills/taiyee/SKILL.md",
+    "validate": "node scripts/validate-frontmatter.js examples/",
     "validate:examples": "node scripts/validate-frontmatter.js examples/",
     "inspect": "node scripts/inspect-skill.js examples/",
-    "test": "node tests/run-frontmatter-tests.js",
+    "test": "node tests/run-frontmatter-tests.js && node tests/run-drift-tests.js",
     "test:frontmatter": "node tests/run-frontmatter-tests.js",
+    "test:drift": "node tests/run-drift-tests.js",
     "scaffold": "node scripts/scaffold-artifact.js",
     "test:examples": "node scripts/validate-frontmatter.js examples/"
   },

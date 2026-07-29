@@ -25,7 +25,7 @@
 
 ## 主 agent
 
-通过根 `AGENTS.md` 注册为 primary agent，作为太一造物器的统一入口。
+产品 agent 定义在 [`agents/taiyee.md`](./agents/taiyee.md)，由 `.opencode/plugins/extension.js` 扫描 `agents/` 注册为 primary agent，作为太一造物器的统一入口。根 `AGENTS.md` 是 AI 协作维护规范，不是产品 prompt。
 
 ## 安装
 
@@ -77,8 +77,11 @@ Phase 5 · 产出产物 ─→ 调用 scaffold-artifact + 产物校验 + 给出�
 taiyee/
 ├── README.md                            # 本文件（人类文档）
 ├── LICENSE                              # MIT
-├── SKILL.md                             # 太一本体（Agent Skills 入口）
-├── AGENTS.md                            # OpenCode runtime primary agent 定义
+├── SKILL.md                             # 太一本体（Agent Skills 入口，唯一无镜像）
+├── AGENTS.md                            # AI 协作维护规范（非产品 prompt）
+├── agents/                              # 产品 agent 定义（extension.js 扫描注册）
+│   └── taiyee.md                       # 太一主 agent（mode: primary）
+├── scripts/                             # OpenCode custom tools（tool() 包装 + CLI 入口）
 ├── CHANGELOG.md                         # 变更记录
 ├── package.json
 │
@@ -94,28 +97,24 @@ taiyee/
 │   ├── skill-template.md               # Skill 章节模板
 │   └── frontmatter-template.md        # frontmatter 字段说明
 │
-├── scripts/                             # Tool wrappers（同时是 npm bin 入口） + Node 校验/脚手架脚本
-│   ├── validate-frontmatter.js
-│   ├── scaffold-artifact.js              # --type 选产物形态
-│   └── inspect-skill.js
-│
 ├── examples/                            # 真实产物样例
 │   ├── writing-daily-report/SKILL.md   # 纯 Skill 形态样例
-│   └── sample-opencode-plugin/         # OpenCode plugin 形态样例
+│   └── sample-opencode-plugin/         # OpenCode plugin 形态样例（与模板同构）
 │
-├── tests/                               # 按真实产物测试
+├── tests/                               # frontmatter 用例 + 模板漂移检测
 │
-└── .opencode/plugins/extension.js      # OpenCode plugin 入口
+└── .opencode/plugins/extension.js      # OpenCode plugin 入口（registerAgents + registerSkill + loadTools）
 ```
 
 ## 验证太一本身
 
 ```bash
-npm run validate              # 校验 examples/ + skills/ 下所有 SKILL.md frontmatter
+npm run validate              # 校验 examples/ 下所有 SKILL.md frontmatter
 npm run inspect               # 列出 examples/ 下所有 skill 结构
+npm test                      # frontmatter 用例 + 漂移检测
+npm run test:drift            # 只跑漂移检测（太一 / 模板 / example 零漂移契约）
 npm run scaffold -- --type opencode-plugin demo-name --path /tmp   # 试生成完整 plugin 骨架
 npm run scaffold -- --type skill demo-name --path /tmp             # 试生成纯 skill 骨架
-npm test                      # 跑单元测试
 ```
 
 ## 造一个新产物

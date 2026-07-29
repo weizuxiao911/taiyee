@@ -1,11 +1,11 @@
 ---
-name: ${name}
+name: {{name}}
 version: 0.1.0
 description: Use when <具体触发条件、症状或任务场景>。Examples: "<例子 1>", "<例子 2>"
 license: MIT
 ---
 
-# ${title}
+# {{title}}
 
 > <一句话引言>
 

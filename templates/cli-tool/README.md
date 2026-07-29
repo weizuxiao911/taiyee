@@ -1,4 +1,4 @@
-# ${title}
+# {{title}}
 
 ## 安装
 
@@ -9,8 +9,8 @@ npm install
 ## 使用
 
 ```bash
-npx ${name} help
-npx ${name} run [args]
+npx {{name}} help
+npx {{name}} run [args]
 ```
 
 ## License
