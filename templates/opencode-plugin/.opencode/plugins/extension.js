@@ -87,7 +87,7 @@ async function loadTools() {
   return tools
 }
 
-export const ExtensionPlugin = async () => {
+export const Extension = async () => {
   const tools = await loadTools()
   return {
     config: async (config) => {
@@ -98,4 +98,4 @@ export const ExtensionPlugin = async () => {
   }
 }
 
-export default ExtensionPlugin
+export default Extension
