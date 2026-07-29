@@ -4,18 +4,19 @@ All notable changes to 太一 (Taiyee) will be documented in this file.
 
 ## 0.3.0 - 2026-07-29
 
-### Breaking Changes
-
-- **单 skill 设计落地**：删除 `skills/taiyee/SKILL.md` 镜像。SKILL.md 只在项目根存在一份（Agent Skills 协议入口）。
-- `extension.js` 简化为只注册 Agents + Tools 的 shim，不再扫 `skills/`。
-- OpenCode plugin 加载后不再"看见"太一作为独立 Skill；调用靠 primary agent + Tools。
-
 ### Changed
 
-- 根 `AGENTS.md` 注册为 `mode: primary` OpenCode runtime agent。
-- `extension.js` 删除 `registerSkills()`、`skills.paths` 配置块；保留 `registerAgents()` 与 `loadTools()`。
-- AGENTS.md / README.md 移除双份同步规则与镜像章节。
-- 文档统一单一 `SKILL.md` 源描述，澄清 `AGENTS.md` 与根 SKILL.md 的角色分工。
+- **AGENTS.md 重写**：从项目维护规则文件转为 taiyee agent 角色定义（OpenCode runtime primary agent）。
+- AGENTS.md 现在带 OpenCode frontmatter（description / mode: primary / color: info / name: taiyee），由 `.opencode/plugins/extension.js` 在加载时注册。
+- AGENTS.md 内容与 README.md 对齐：使用相同 tagline、slogan、产品类型清单、默认 OpenCode plugin 偏好、双安装入口。
+- 删除 `agents/` 包装目录与冗余的 `agents/taiyee.md`。
+- 删除之前 AGENTS.md 中维护性章节（修改规则、失败兜底、不可做的事情、版本节奏、Git 与发布等）。
+
+### Breaking Changes
+
+- **单 skill 设计落地**：删除 `skills/taiyee/SKILL.md` 镜像。
+- `extension.js` 简化为只注册 Agent + Tools 的 shim。
+- OpenCode plugin 加载后不再"看见"太一作为独立 Skill；调用靠 primary agent + Tools。
 
 ## 0.2.0 - 2026-07-29
 
