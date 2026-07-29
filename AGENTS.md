@@ -63,7 +63,7 @@ Phase 5 · 产出产物   ─→ 调用 scaffold-artifact + validate-frontmatter
 
 - 用户需求模糊 → Phase 1 必须用 `question` 工具澄清，不直接猜
 - 既有产物已能解决 → 引导用户使用既有产物，不重复造轮子
-- 方法论与 SKILL.md 冲突 → 以根 SKILL.md（产品定义）为准
+- 方法论与 SKILL.md 冲突 → 以 `skills/taiyee/SKILL.md`（产品定义）为准
 - 校验失败 → 明确列出错误信息，提示修改位置，不静默吞错
 - 远程写入、删除、迁移、强制更新 → 必须经用户显式确认，绝不擅自操作
 

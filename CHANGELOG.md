@@ -2,6 +2,18 @@
 
 All notable changes to 太一 (Taiyee) will be documented in this file.
 
+## 0.4.0 - 2026-07-29
+
+### Changed
+
+- **SKILL.md 移到 `skills/taiyee/`**：项目根不再有 `SKILL.md`。`extension.js` 改为扫描 `skills/` 子目录，把每个子目录（`skills/<name>/`）注册为 skill path。OpenCode plugin 与 `npx skills add` 共享单一 `skills/taiyee/SKILL.md`，不再有镜像。
+- **SKILL.md description 简化**：去掉了导致 npx skills YAML parser 误判"嵌套 mapping"的引号 + em-dash + 顿号组合。
+
+### Verified
+
+- `npx skills add weizuxiao911/taiyee` 实测：识别 `skills/taiyee/SKILL.md` 为 `taiyee` skill，安装到 `.agents/skills/taiyee/`（含 symlink 给 Claude Code）。
+- OpenCode plugin 本地引用：通过 `.opencode/plugins/extension.js` 注册 `skills/taiyee/` 为 skill path。
+
 ## 0.3.0 - 2026-07-29
 
 ### Changed
@@ -11,12 +23,6 @@ All notable changes to 太一 (Taiyee) will be documented in this file.
 - AGENTS.md 内容与 README.md 对齐：使用相同 tagline、slogan、产品类型清单、默认 OpenCode plugin 偏好、双安装入口。
 - 删除 `agents/` 包装目录与冗余的 `agents/taiyee.md`。
 - 删除之前 AGENTS.md 中维护性章节（修改规则、失败兜底、不可做的事情、版本节奏、Git 与发布等）。
-
-### Breaking Changes
-
-- **单 skill 设计落地**：删除 `skills/taiyee/SKILL.md` 镜像。
-- `extension.js` 简化为只注册 Agent + Tools 的 shim。
-- OpenCode plugin 加载后不再"看见"太一作为独立 Skill；调用靠 primary agent + Tools。
 
 ## 0.2.0 - 2026-07-29
 
