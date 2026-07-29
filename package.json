@@ -1,9 +1,25 @@
 {
   "name": "taiyee",
   "version": "0.1.0",
+  "description": "太一（Taiyee）：造物。把任何需求铸造成可安装、可触发、可验证、可复用的 Agent Skill",
   "private": true,
   "type": "module",
-  "description": "太一：造 skill 的 skill。元-skill 包，对标仓颉造字、女娲造人",
+  "main": ".opencode/plugins/extension.js",
+  "bin": {
+    "taiyee-validate": "src/tools/validate-frontmatter.js",
+    "taiyee-inspect": "src/tools/inspect-skill.js",
+    "taiyee-scaffold": "src/tools/scaffold-skill.js"
+  },
+  "scripts": {
+    "validate": "node src/tools/validate-frontmatter.js examples/ src/skills/taiyee/",
+    "validate:src-skill": "node src/tools/validate-frontmatter.js src/skills/taiyee/SKILL.md",
+    "validate:examples": "node src/tools/validate-frontmatter.js examples/",
+    "inspect": "node src/tools/inspect-skill.js examples/",
+    "test": "node tests/run-frontmatter-tests.js",
+    "test:frontmatter": "node tests/run-frontmatter-tests.js",
+    "scaffold": "node src/tools/scaffold-artifact.js",
+    "test:examples": "node src/tools/validate-frontmatter.js examples/"
+  },
   "keywords": [
     "skill",
     "meta-skill",
@@ -11,13 +27,9 @@
     "agent-skill",
     "taiyee"
   ],
+  "author": "魏祖潇 <weizuxiao>",
   "license": "MIT",
-  "scripts": {
-    "validate": "node scripts/validate-frontmatter.js examples/",
-    "inspect": "node scripts/inspect-skill.js",
-    "scaffold": "node scripts/scaffold-skill.js",
-    "test": "node tests/run-frontmatter-tests.js",
-    "test:frontmatter": "node tests/run-frontmatter-tests.js",
-    "test:examples": "node scripts/validate-frontmatter.js examples/"
+  "dependencies": {
+    "@opencode-ai/plugin": "1.17.11"
   }
 }
