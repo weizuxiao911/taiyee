@@ -6,13 +6,18 @@ All notable changes to 太一 (Taiyee) will be documented in this file.
 
 ### Changed
 
-- **SKILL.md 移到 `skills/taiyee/`**：项目根不再有 `SKILL.md`。`extension.js` 改为扫描 `skills/` 子目录，把每个子目录（`skills/<name>/`）注册为 skill path。OpenCode plugin 与 `npx skills add` 共享单一 `skills/taiyee/SKILL.md`，不再有镜像。
-- **SKILL.md description 简化**：去掉了导致 npx skills YAML parser 误判"嵌套 mapping"的引号 + em-dash + 顿号组合。
+- **SKILL.md 移到 `skills/taiyee/` 再回根**：先尝试 `skills/<name>/` 子目录结构（与 Agent Skills 协议的子目录约定对齐），再发现根 `SKILL.md` 也被工具接受，最终回到单根文件设计。
+- **SKILL.md description 改用 YAML block scalar (`description: |`)**：避开 npx skills 工具的 YAML parser 对"嵌套 mapping"的误判——原单行 description 里的 em-dash + 双引号 + 顿号会让 parser 把后续内容误判为嵌套 mapping。
+- **`extension.js` 导出 `Extension` 替代 `ExtensionPlugin`**：清理命名，默认导出同步。
+- **移除 `scripts/` → `src/tools/` 演变期间的中间文件 `src/tools/scaffold-skill.js`**：被 `scripts/scaffold-artifact.js --type` 完全替代。
+- **删除 `agents/` 包装目录与冗余的 `agents/taiyee.md`**：单一 agent 设计，根 `AGENTS.md` 即唯一。
+- **CHANGELOG 与 `package.json` 版本号对齐**：`package.json` 与根 `SKILL.md` frontmatter 的 `version` 同步升到 `0.4.0`。
 
 ### Verified
 
-- `npx skills add weizuxiao911/taiyee` 实测：识别 `skills/taiyee/SKILL.md` 为 `taiyee` skill，安装到 `.agents/skills/taiyee/`（含 symlink 给 Claude Code）。
-- OpenCode plugin 本地引用：通过 `.opencode/plugins/extension.js` 注册 `skills/taiyee/` 为 skill path。
+- `npx skills add weizuxiao911/taiyee` 实测：通过——安装到 `<project>/.agents/skills/taiyee/`（universal 形式）或 `~/.agents/skills/taiyee/`（global `-g`，symlink 给 Claude Code）。
+- OpenCode plugin 本地引用：`.opencode/plugins/extension.js` 自动注册 `taiyee` agent (mode: primary) + `pluginRoot` 为 skill path + 3 个 Tools（`inspect_skill` / `scaffold_artifact` / `validate_frontmatter`）。
+- `npm test` 17/17 通过，`npm run validate` 3/3 SKILL.md 通过。
 
 ## 0.3.0 - 2026-07-29
 

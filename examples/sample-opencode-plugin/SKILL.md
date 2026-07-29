@@ -1,6 +1,6 @@
 ---
 name: sample-opencode-plugin
-version: 0.1.0
+version: 0.4.0
 description: Use when demonstrating the opencode-plugin artifact template — a minimal viable OpenCode plugin that exposes one Skill and one Tool, installable both as `.opencode/plugins/extension.js` and via `npx skills add`. Examples: "示范一个 opencode plugin 怎么造", "用太一造一个样本 plugin".
 license: MIT
 ---
