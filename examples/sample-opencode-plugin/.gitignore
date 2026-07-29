@@ -1,0 +1,22 @@
+node_modules/
+.bun/
+.cache/
+dist/
+build/
+coverage/
+
+# Secrets
+.env*
+
+# OpenCode runtime
+.opencode/cache/
+.opencode/logs/
+
+# Local artifacts
+*.log
+*.tmp
+.DS_Store
+.tools-run/
+
+# Test scratch
+tmp/
