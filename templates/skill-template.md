@@ -174,6 +174,50 @@ Agent runtime 通常按章节顺序加载，调换顺序会破坏约定。
 ❌ 章节里写绝对路径
 ❌ 提到具体 Agent（如"只能 XXX Agent 调用"）
 
+## 二进制产物 skill · 四件套契约骨架（可选）
+
+若你造的 skill 产出物是 **用户看不懂源文** 的二进制格式（`.pptx / .pdf / .xlsx / .mp4 / .zip / .apk` 等），
+`Workflow` + `Tools and MCP` + `Output` 章节应遵循以下 4 类 tool 契约（详细方法论见
+[methodology/03-designing-skill.md 二进制产物 skill 的四件套契约](../methodology/03-designing-skill.md)）：
+
+```markdown
+## Workflow
+
+### Step N · Build（生成产物本体）
+调用 `<build_tool>({ config, output })` 从结构化配置生成 `.pptx / .pdf / ...`
+
+### Step N+1 · Preview（agent 与用户都能直接看的中间态）
+调用 `<preview_tool>({ config, output })` 生成 HTML / SVG / PNG / JSON dump
+**用途**：agent 在 build 前后自查字体大小/排布/颜色是否合理，不依赖用户回来说"太丑了"
+
+### Step N+2 · Review（结构化诊断）
+调用 `<review_tool>({ file })` 得到 `{ findings: [{severity, page, type, message, suggestion}], summary: { healthScore } }`
+**判定**：health ≥ 90 交付；70-89 问用户；< 70 必须按 suggestion 改重跑
+
+### Step N+3 · Memory（记忆与自我进化）
+- 进入 skill 时先读 `references/lessons-learned.md`（skill 级通则）
+- 若存在 `<project>/.taiyee-<name>/memory.md`（项目级偏好）也一并读
+- 生成结束后按 `references/self-critique.md` 判断是否追写新 lesson
+
+## Tools and MCP
+
+| 工具 | 契约类型 | 用途 |
+|---|---|---|
+| `<build_tool>` | build | 生成产物本体 |
+| `<preview_tool>` | preview | 中间态可视化 |
+| `<review_tool>` | review | 结构化诊断，返回 findings + healthScore |
+| —— | memory | 三份文件：references/self-critique.md（行为脚本）+ references/lessons-learned.md（通则）+ <project>/.taiyee-<name>/memory.md（项目级） |
+```
+
+**必备文件**（Phase 5 产出时创建）：
+- `references/self-critique.md` — agent 生成后必读的自查流程
+- `references/lessons-learned.md` — skill 级跨项目通则（初始预填几条已知教训）
+
+**反模式**（详见 methodology/04 附录）：
+- ❌ 只有 build，没有 preview/review：agent 瞎猜有没有问题
+- ❌ 只有 npm test：CI 底线，agent 看不到 findings
+- ❌ memory 空文件却没有 self-critique.md 引导：agent 不知何时读/写
+
 ## 完整示例
 
 参考 [`examples/writing-daily-report/SKILL.md`](../examples/writing-daily-report/SKILL.md)。

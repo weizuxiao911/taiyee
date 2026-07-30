@@ -157,3 +157,78 @@ Phase 4 完成后产出 SKILL.md（草稿）。Phase 5 调用 scripts/ 完成：
 - SKILL.md 总是超过 500 行（references/ 没拆好）
 - 用户多次要求改同样的章节（说明模板缺关键字段）
 - 校验脚本频繁报错（说明规则不清晰）
+
+---
+
+## 附录 · 5 条工程实践（沉淀自 taiyee-pptx-skill 真实弯路）
+
+> 这些是"推荐实践"而非强制约束。若你造的 skill 涉及以下场景，先读这里再动笔。
+
+### A. description 300 字以内 · 例子 > 能力清单
+
+`description` 不是产品介绍页，而是 **skill 触发器**。原则：
+
+- **≤ 300 字符**（validate-frontmatter 会警告）
+- 开头 `Use when`
+- **优先写 2-3 个真实例子**，例子里包含用户会说的原句
+- 尽量少列"能力清单"（10 templates × 22 slide types × 10 canvas — 触发器不看列表）
+
+反模式（本轮踩过的）：
+> "10 templates × 20 slide types × 10 canvas presets, plus pptx intake and OOXML post-processing …"
+（超 300 字，全是能力清单，触发器要判断的还是用户原话）
+
+### B. 字段命名单一来源
+
+**规则**：一个 slide/组件的字段名在 SKILL.md 契约里只有**一套**（如 `title` / `description`）。renderer 内部若为兼容旧命名想同时支持第二套（如 `heading` / `body`），必须写在**单一 alias 表**中，不能散落各 renderer 里判断 `it.title || it.heading`。
+
+真实教训：本轮 icon-grid renderer 读 `heading/body`、SKILL.md 契约写 `title/description`，agent 按契约写字段，结果**icon 有 icon 但文字完全丢失**。用户直接看到一片空白，我们花了一整轮才定位。
+
+模板：
+```js
+// 单一来源
+const FIELD_ALIASES = {
+  title: ['title', 'heading'],
+  description: ['description', 'body'],
+};
+function pick(obj, canonical) {
+  for (const k of FIELD_ALIASES[canonical]) if (obj[k] != null) return obj[k];
+}
+```
+
+### C. 无磁步（no magic number）· 布局走共享 helper
+
+**规则**：renderer/生成器里的位置、宽高、间距不应直接写数字常量，走**共享构图 helper**：
+
+- 硬编码 `y: 2.0, h: 3.4` 会让"该居中的页"没居中，"该顶排的页"顶不齐
+- 应该抽 `composeCentered({blocks, top, bottom})` / `composeTopAligned(...)` 之类，让"设计意图"作为参数
+- 修一次 helper，所有相关 renderer 同时受益
+
+真实教训：本轮 quote renderer 硬编码 `y=2, h=3.4, attribution y=5.9`，导致主体在中央而下方 1.4 inch 大片空白。用户说"这是什么鬼？"。抽出 `composeCentered` 一次改到 4 个 renderer。
+
+### D. logger 默认 NOOP · TUI 静默
+
+**规则**：所有 tool 函数的 `logger` 参数默认必须是 NOOP（`{ info: () => {}, warn: () => {}, error: () => {} }`），**只在 CLI 分支显式注入 `console`**。
+
+理由：OpenCode / Claude Code / Codex 等 TUI runtime 里，任何 `console.log` / `process.stderr.write` 会直接串到 UI 上，破坏排版。用户会看到诡异的碎片文字（"Output alread…kup saved to /Users/weizux…"）。
+
+真实教训：本轮 build_pptx 默认 `logger = console`，opencode tool 上层不传 logger 就直灌 TUI；`ensure-deps.mjs` 里 `spawnSync(..., { stdio: 'inherit' })` 把 npm install 输出全灌 stderr。
+
+修法模板：
+```js
+const NOOP_LOGGER = { info: () => {}, warn: () => {}, error: () => {} };
+export async function doThing({ logger = NOOP_LOGGER }) { ... }
+// CLI 入口才注入 console
+if (isMainModule) doThing({ ..., logger: console });
+```
+
+`extension.js` 里的加载失败错误也应该 `DEBUG_XXX=1` opt-in 才输出，否则静默。
+
+### E. 版本号不主动 bump
+
+**规则**：
+
+- SKILL.md `version` 与 `package.json` `version` **默认保持 0.0.1**
+- 每次能力增量记 `CHANGELOG.md` 的 `## Unreleased` 段
+- 只在用户**明确说"发布 vX.Y.Z"** 时才 bump 到那个版本，同时创建 tag / release
+
+真实教训：本轮我把 SKILL.md 无端 bump 到 `0.2.0`、package.json 到 `0.0.2`，用户直接骂"不要乱升版本号"。原因是没跟"发布"绑定。

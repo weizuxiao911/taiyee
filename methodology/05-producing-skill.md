@@ -183,3 +183,40 @@ skill 交付后，太一进入**观察期**：
 - 用户经常问"装在哪个目录"（说明交付说明不清楚）
 - validate-frontmatter 经常误报（说明规则有问题）
 - scaffold 创建的结构不符合运行时约定（说明脚本过时）
+
+---
+
+## 交付验收硬规则（沉淀自 taiyee-pptx-skill 弯路）
+
+### A. agent 自看产物 · 无 agent-observable 不交付
+
+**规则**：若 skill 造出的是**二进制产物**（`.pptx / .pdf / .xlsx / .mp4 / ...`），Phase 5 交付前必须**亲自跑一遍完整闭环**：
+
+1. 用 skill 生成一次样例产物
+2. 用 skill 的 preview/review tool **自己看** 一次（读 JSON、扫 HTML、看 PNG）
+3. 至少发现或确认 1 个 finding，或明确写清"当前 healthScore=100 通过"
+4. **绝不**只跑 `npm test` 就报告"通过"—— test runner 是 CI 底线，不能替代 agent 自查
+
+反面教训（本轮 taiyee-pptx-skill）：多次 "smoke 全绿 → 交付 → 用户打开 pptx 说'这是什么鬼'"。原因是 smoke 只判断"页数一致 + zip 合法"，不看视觉，agent 也没有其他能读的诊断。
+
+修法：Phase 3 强制的 `agent_observable` 契约（build + preview + review + memory 四件套）必须在 Phase 5 **实跑一次**再交付。
+
+### B. 版本号不主动 bump · 除非用户明确发布
+
+**规则**：
+
+- 新造的 skill 默认 `version: 0.0.1`
+- 每次能力增量记 `CHANGELOG.md` 的 `## Unreleased` 段
+- **只在用户明确说"发布 vX.Y.Z" 或 "打个 tag"** 时才 bump，同时更新 `SKILL.md` + `package.json` 且创建 tag / release
+- 二次交付时**不 bump**，保持 0.0.1 直到用户明确发版
+
+反面教训：本轮我在无用户指令下把 SKILL.md 无端 bump 到 `0.2.0` / package.json 到 `0.0.2`，被用户直接叫停。
+
+## Memory & Self-critique 文件释放（若骨架含四件套契约）
+
+若 Phase 3 骨架有 `artifact_kind: binary`（详见 methodology/03 的四件套契约），Phase 5 scaffold 阶段**同时创建**：
+
+- `references/self-critique.md` — 强制自查行为脚本（build → preview → review → 决策规则）
+- `references/lessons-learned.md` — skill 级通则空模板（可预填几条已知教训）
+
+内容可参考 taiyee-pptx-skill 的对应文件。绝大多数二进制产物 skill 都能复用这两份的骨架，只需替换 tool 名。

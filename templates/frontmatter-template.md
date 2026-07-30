@@ -53,11 +53,22 @@ name: write-weekly-report    # 动词原形
 ### `description`（必填）
 
 - **开头**：必须以 `Use when` 开头
-- **长度**：建议 1-3 句话，≤ 300 字符
+- **长度**：建议 1-3 句话，**≤ 300 字符**（validate 会 WARN）
 - **必须包含**：
   - 具体触发场景或症状
   - 2-3 个用户语言例子（用 `Examples:` 或引号包裹）
   - 避免空泛词（"处理数据"、"执行任务"等）
+
+**核心原则**：`description` 是 **skill 触发器**，不是产品介绍页。
+Runtime 判断"要不要激活这个 skill"看的是用户的原话，不是"我们支持 10 templates × 20 slide types × 10 canvas presets"这种能力清单。
+
+**优先级（从高到低）**：
+
+1. `Use when ...` 触发条件
+2. 2-3 个用户会真的说的例子（原话）
+3. 单一职责的一句话概括
+4. 关键场景边界
+5. （若还有空间）关键能力标签
 
 **示例**：
 
@@ -65,11 +76,23 @@ name: write-weekly-report    # 动词原形
 # ✅ 好
 description: Use when user wants to summarize Git commits from the past week into a structured markdown weekly report. Examples: "帮我写周报", "总结这周的工作", "本周完成了什么"
 
+# ✅ 好（多路由型 skill）
+description: Use when the user wants to create / beautify / enhance a native .pptx. Three routes — Generate (topic/doc/URL → new deck), Beautify (existing .pptx → swap template, keep wording), Enhance (existing .pptx + transitions, no redraw). Examples: "帮我做融资 BP PPT", "从这 PDF 生成 PPT", "换成 dark 风格", "每页加淡入切换".
+
+# ❌ 差（能力清单堆砌 · 超 400 字）
+description: Use when the user wants to create / beautify / enhance a native .pptx. Router across three routes ... Built on pptxgenjs + adm-zip; 10 design templates, 20 slide types (stat / quote / timeline / process / icon-card / figure etc), 10 canvas presets (16:9 / 4:3 / 9:16 / xhs / wechat / A4 …), native slide transitions, and document ingest (PDF / DOCX / HTML / Markdown / URL). Examples: ...
+
 # ❌ 差
 description: 写周报的工具
 description: 这是一个用于周报生成的 skill
 description: Use when needed
 ```
+
+**反模式（沉淀自 taiyee-pptx-skill 实践）**：
+
+- ❌ 把所有 features 都塞进 description（"10 × 22 × 10 …"）
+- ❌ 用形容词代替动词（"a powerful …"）
+- ❌ description 里出现 `Use when` 之外的元数据（作者、版权、URL）
 
 ### `license`（选填）
 
